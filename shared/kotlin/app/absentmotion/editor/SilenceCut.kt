@@ -22,7 +22,7 @@ internal suspend fun EditorState.cutSilence(
     leastMs: Int = SilenceLeastMs,
     padMs: Int = SilencePadMs,
 ): Int {
-    val uri = layer.soundUri ?: layer.mediaFill?.uri?.toString() ?: return 0
+    val uri = layer.soundUri ?: layer.mediaFill?.uri ?: return 0
     val length = layer.endTime - layer.startTime
     if (length < leastMs * 2) return 0
     val peaks = withContext(Dispatchers.IO) {
