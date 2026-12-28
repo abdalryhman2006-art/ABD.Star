@@ -26,7 +26,8 @@ class AbdStarPresetQrTest {
     @Test fun corruptedAndInvalidPrefixesAreRejected() {
         assertTrue(decodeAbdStarPresetQr("not-a-qr").let { it is AbdStarPresetQrDecodeResult.Failure && it.error is AbdStarPresetQrError.InvalidPrefix })
         val encoded = (encodeAbdStarPresetQr(sample) as AbdStarPresetQrEncodeResult.Success).payload
-        val corrupt = encoded.dropLast(1) + if (encoded.last() == 'A') 'B' else 'A'
+        val at = encoded.length / 2
+        val corrupt = encoded.substring(0, at) + (if (encoded[at] == 'A') 'B' else 'A') + encoded.substring(at + 1)
         assertTrue(decodeAbdStarPresetQr(corrupt) is AbdStarPresetQrDecodeResult.Failure)
     }
 

@@ -110,6 +110,7 @@ private fun JSONObject.toMetadata(): AbdStarPresetMetadata {
 private fun stringMap(json: JSONObject): Map<String, String> = json.keys().asSequence().associateWith { key -> json.getString(key) }
 
 private val ForbiddenKeys = setOf("uri", "url", "path", "file", "media", "bytes", "raw", "bitmap", "blob", "base64", "data", "content", "video", "audio")
+private val ForbiddenEndings = setOf("uri", "url", "path", "media", "bytes", "bitmap", "blob", "base64")
 private val UriLike = Regex("^(content|file|android\\.resource|https?|data|asset):", RegexOption.IGNORE_CASE)
 
 private fun validateJson(value: Any?, depth: Int = 0) {
@@ -117,7 +118,7 @@ private fun validateJson(value: Any?, depth: Int = 0) {
     when (value) {
         is JSONObject -> value.keys().asSequence().forEach { key ->
             val lower = key.lowercase()
-            if (lower in ForbiddenKeys || lower.endsWith("uri") || lower.endsWith("url")) throw AbdStarPresetQrError.ForbiddenMedia
+            if (lower in ForbiddenKeys || ForbiddenEndings.any { lower.endsWith(it) }) throw AbdStarPresetQrError.ForbiddenMedia
             validateJson(value.get(key), depth + 1)
         }
         is JSONArray -> for (i in 0 until value.length()) validateJson(value.get(i), depth + 1)
