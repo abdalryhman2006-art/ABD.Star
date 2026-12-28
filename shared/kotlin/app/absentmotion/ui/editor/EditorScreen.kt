@@ -409,6 +409,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
                 Box(Modifier.fillMaxWidth().height(previewHeight).tutorialTarget("preview")) {
                     Preview(state, Modifier.fillMaxSize())
+                    state.textMenu?.let { id -> state.scene.layer(id)?.takeIf { it.kind == "text" }?.let { layer -> TextStyleMenu(state, layer, Modifier.align(Alignment.Center)) } }
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                     Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).presence(slideX = 0.4f).tutorialGuard(any = true)) }
                     AnimateButton(state, Modifier.align(Alignment.BottomEnd))
