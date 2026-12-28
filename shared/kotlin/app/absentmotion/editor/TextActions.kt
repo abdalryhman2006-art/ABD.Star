@@ -16,5 +16,4 @@ fun EditorState.addText() {
     selectedId = id
     addOpen = false
     panel = EditorPanel.EditText
-    textMenu = id
 }
