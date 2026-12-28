@@ -3623,7 +3623,7 @@
     <string name="timing_in">Entrada</string>
     <string name="timing_out">Saída</string>
     <string name="timing_change">Mudança</string>
-    <string name="update_ios_body">Baixe o novo .ipa em absentmotion.com e instale do mesmo jeito que você instalou este. Seus projetos continuam.</string>
+    <string name="update_ios_body">Baixe o novo .ipa em abd.star e instale do mesmo jeito que você instalou este. Seus projetos continuam.</string>
     <string name="update_open_website">Abrir site</string>
     <string name="export_hardware_interpolation">Interpolação por hardware</string>
     <string name="export_hardware_interpolation_hint">O NvOFFRUC dobra a taxa de quadros com o NVIDIA Optical Flow. A duração do arquivo não muda; placas NVIDIA mais antigas codificam normalmente.</string>

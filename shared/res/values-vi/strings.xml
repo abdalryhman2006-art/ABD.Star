@@ -3531,7 +3531,7 @@
     <string name="timing_in">In</string>
     <string name="timing_out">Out</string>
     <string name="timing_change">Thay đổi</string>
-    <string name="update_ios_body">Tải .ipa mới từ absentmotion.com và cài đặt theo đúng cách bạn đã cài bản này. Dự án của bạn vẫn còn nguyên.</string>
+    <string name="update_ios_body">Tải .ipa mới từ abd.star và cài đặt theo đúng cách bạn đã cài bản này. Dự án của bạn vẫn còn nguyên.</string>
     <string name="update_open_website">Mở trang web</string>
     <string name="export_hardware_interpolation">Nội suy bằng phần cứng</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC nhân đôi tốc độ khung hình bằng NVIDIA Optical Flow. Độ dài tệp không đổi; các card NVIDIA cũ sẽ quay lại mã hóa thường.</string>

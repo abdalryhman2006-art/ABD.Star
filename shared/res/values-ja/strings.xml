@@ -3531,7 +3531,7 @@
     <string name="timing_in">イン</string>
     <string name="timing_out">アウト</string>
     <string name="timing_change">変化</string>
-    <string name="update_ios_body">absentmotion.comから新しい.ipaをダウンロードし、今回と同じ方法でインストールしてください。プロジェクトはそのまま残ります。</string>
+    <string name="update_ios_body">abd.starから新しい.ipaをダウンロードし、今回と同じ方法でインストールしてください。プロジェクトはそのまま残ります。</string>
     <string name="update_open_website">ウェブサイトを開く</string>
     <string name="export_hardware_interpolation">ハードウェア補間</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC は NVIDIA Optical Flow でフレームレートを 2 倍にします。ファイルの長さは変わりません。古い NVIDIA カードでは通常のエンコードになります。</string>

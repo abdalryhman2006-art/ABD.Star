@@ -3577,7 +3577,7 @@
     <string name="timing_in">இன்</string>
     <string name="timing_out">அவுட்</string>
     <string name="timing_change">மாற்று</string>
-    <string name="update_ios_body">absentmotion.com-லிருந்து புது .ipa பதிவிறக்கி, இதை நிறுவிய அதே வழியில் நிறுவவும். ப்ராஜெக்ட்கள் இருக்கும்.</string>
+    <string name="update_ios_body">abd.star-லிருந்து புது .ipa பதிவிறக்கி, இதை நிறுவிய அதே வழியில் நிறுவவும். ப்ராஜெக்ட்கள் இருக்கும்.</string>
     <string name="update_open_website">வெப்சைட் திற</string>
     <string name="export_hardware_interpolation">ஹார்டுவேர் இன்டர்போலேஷன்</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC NVIDIA Optical Flow மூலம் ஃப்ரேம் ரேட்டை இருமடங்காக்கும். ஃபைலின் நீளம் மாறாது; பழைய NVIDIA கார்டுகள் வழக்கமான என்கோடிங்குக்கு மாறும்.</string>

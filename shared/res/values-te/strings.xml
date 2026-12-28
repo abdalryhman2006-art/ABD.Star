@@ -3577,7 +3577,7 @@
     <string name="timing_in">ఇన్</string>
     <string name="timing_out">అవుట్</string>
     <string name="timing_change">మార్పు</string>
-    <string name="update_ios_body">absentmotion.com నుండి కొత్త .ipa డౌన్‌లోడ్ చేసి, ఇది ఇన్‌స్టాల్ చేసినట్టే చేయండి. మీ ప్రాజెక్ట్‌లు అలాగే ఉంటాయి.</string>
+    <string name="update_ios_body">abd.star నుండి కొత్త .ipa డౌన్‌లోడ్ చేసి, ఇది ఇన్‌స్టాల్ చేసినట్టే చేయండి. మీ ప్రాజెక్ట్‌లు అలాగే ఉంటాయి.</string>
     <string name="update_open_website">వెబ్‌సైట్ తెరువు</string>
     <string name="export_hardware_interpolation">HW ఇంటర్‌పొలేషన్</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC NVIDIA Optical Flowతో ఫ్రేమ్ రేట్ రెట్టింపు చేస్తుంది. ఫైల్ నిడివి మారదు; పాత NVIDIA కార్డ్‌లు సాధారణ ఎన్‌కోడింగ్‌కు మారతాయి.</string>

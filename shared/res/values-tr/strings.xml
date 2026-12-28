@@ -3577,7 +3577,7 @@
     <string name="timing_in">Giriş</string>
     <string name="timing_out">Çıkış</string>
     <string name="timing_change">Değişim</string>
-    <string name="update_ios_body">Yeni .ipa dosyasını absentmotion.com adresinden indir ve bunu nasıl kurduysan aynı şekilde kur. Projelerin kalır.</string>
+    <string name="update_ios_body">Yeni .ipa dosyasını abd.star adresinden indir ve bunu nasıl kurduysan aynı şekilde kur. Projelerin kalır.</string>
     <string name="update_open_website">Web sitesini aç</string>
     <string name="export_hardware_interpolation">Donanım ara değerleme</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC, NVIDIA Optical Flow ile kare hızını ikiye katlar. Dosya süresi değişmez; eski NVIDIA kartları normal kodlamaya döner.</string>

@@ -3531,7 +3531,7 @@
     <string name="timing_in">อิน</string>
     <string name="timing_out">เอาต์</string>
     <string name="timing_change">เปลี่ยน</string>
-    <string name="update_ios_body">ดาวน์โหลด .ipa ใหม่จาก absentmotion.com แล้วติดตั้งด้วยวิธีเดียวกับที่คุณติดตั้งตัวนี้ โปรเจกต์ของคุณจะยังอยู่</string>
+    <string name="update_ios_body">ดาวน์โหลด .ipa ใหม่จาก abd.star แล้วติดตั้งด้วยวิธีเดียวกับที่คุณติดตั้งตัวนี้ โปรเจกต์ของคุณจะยังอยู่</string>
     <string name="update_open_website">เปิดเว็บไซต์</string>
     <string name="export_hardware_interpolation">การแทรกเฟรมด้วยฮาร์ดแวร์</string>
     <string name="export_hardware_interpolation_hint">NvOFFRUC เพิ่มอัตราเฟรมเป็นสองเท่าด้วย NVIDIA Optical Flow ความยาวไฟล์ยังเท่าเดิม การ์ด NVIDIA รุ่นเก่าจะกลับไปใช้การเข้ารหัสปกติ</string>

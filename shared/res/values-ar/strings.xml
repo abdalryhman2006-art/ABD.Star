@@ -3761,7 +3761,7 @@
     <string name="timing_in">دخول</string>
     <string name="timing_out">خروج</string>
     <string name="timing_change">تغيير</string>
-    <string name="update_ios_body">قم بتنزيل ملف ‎.ipa‎ الجديد من absentmotion.com وثبّته بالطريقة نفسها التي ثبّتّ بها هذا الملف. مشاريعك باقية.</string>
+    <string name="update_ios_body">قم بتنزيل ملف ‎.ipa‎ الجديد من abd.star وثبّته بالطريقة نفسها التي ثبّتّ بها هذا الملف. مشاريعك باقية.</string>
     <string name="update_open_website">فتح الموقع</string>
     <string name="export_hardware_interpolation">استيفاء بالعتاد</string>
     <string name="export_hardware_interpolation_hint">يضاعف NvOFFRUC معدل الإطارات عبر NVIDIA Optical Flow. تبقى مدة الملف كما هي؛ وتعاود بطاقات NVIDIA الأقدم الترميز العادي.</string>
