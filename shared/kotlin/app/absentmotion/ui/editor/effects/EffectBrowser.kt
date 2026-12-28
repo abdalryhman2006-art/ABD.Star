@@ -405,6 +405,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val layerKind = LocalLayerKind.current
     val catalog by state.engine.effects.collectAsState()
     val context = LocalContext.current
+    val filters = remember(context) { app.absentmotion.effects.loadFilters(context) }
+    val arabicFilters = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.startsWith("ar")
     val scope = rememberCoroutineScope()
     val ai = remember(state, context, scope) { AiTools(context.applicationContext, state, scope) }
     val model = remember(state, context) { EffectBrowserModel(state, context) }
@@ -499,6 +501,11 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     fun favourite(effect: EffectDefinition) = model.favourite(effect)
     fun add(effect: EffectDefinition, preset: EffectPreset? = null) = model.add(effect, preset, ::close)
     fun pick(effect: EffectDefinition) { if (!effect.isAdded && effect.usable(blocked, layerKind)) add(effect) else detail = effect }
+    fun pickFilter(filter: app.absentmotion.effects.EffectFilter) {
+        val definition = catalog.find("absent." + filter.effect) ?: return
+        if (!definition.usable(blocked, layerKind)) { detail = definition; return }
+        add(definition, EffectPreset(filter.label(arabicFilters), filter.values(filter.strengthDefault), emptyMap(), filter.slug))
+    }
     fun addAudio(kind: FxKind) = model.addAudio(kind, ::close)
     fun applyVoice(preset: VoicePreset) = model.applyVoice(preset, ::close)
     val audioName = stringResource(R.string.effects_category_audio)
@@ -506,6 +513,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val addedName = stringResource(R.string.added_effect_category)
     val stepping = (category != null && !audio) || detail != null || searching || fromAudio
     val categoryNames = catalog.categories.toMap()
+    val filtersName = stringResource(R.string.filters)
     val heading = when {
         detail != null -> detail!!.let { categoryNames[it.category] ?: it.name }
         creatorPage != null && packCategory != null -> categoryNames[packCategory] ?: creatorName(creatorPage, creators[creatorPage].orEmpty())
@@ -513,10 +521,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
         category == "audio" -> audioName
         category == "voice" -> voiceName
         category == AddedEffectCategory -> addedName
+        category == "filters" -> filtersName
         else -> categoryNames[category] ?: stringResource(R.string.effectbrowser_title)
     }
     val creatorTiles = creators.entries.sortedBy { creatorName(it.key, it.value).lowercase() }
-    val listed = browserCategories(catalog, hasSound, creatorCategories(catalog, creators, ::creatorName), audioName, addedName)
+    val listedBase = browserCategories(catalog, hasSound, creatorCategories(catalog, creators, ::creatorName), audioName, addedName)
+    val listed = if (filters.isEmpty()) listedBase else listedBase.dropLast(1) + ("filters" to filtersName) + listedBase.last()
     val page = listOf(searching, category, creator, packCategory)
     var shownDetail by remember { mutableStateOf<EffectDefinition?>(null) }
     if (detail != null) shownDetail = detail
@@ -668,6 +678,8 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     itemsIndexed(VoicePresets) { i, preset -> AudioTile(stringResource(preset.name), i + 2, effects.any { it.kind == FxKind.Voice } || effects.fits(FxKind.Voice)) { applyVoice(preset) } }
                 }
             }
+        } else if (category == "filters" && !searching) {
+            FilterPage(catalog, filters, arabicFilters) { pickFilter(it) }
         } else if (searching || category != null) {
             val hits = remember(catalog, query, audio, searching) { searchHits(catalog, query, audio, searching) }
             val (byName, byPreset) = hits
@@ -762,10 +774,12 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                     }
                     if (!twoPane) PageDots(favPage, rtl, tick, Modifier.align(Alignment.BottomCenter)) { favPage = it }
                 }
+                if (filters.isNotEmpty()) FilterStrip(catalog, filters.take(8), arabicFilters) { pickFilter(it) }
                 listed.chunked(if (twoPane) 4 else 2).forEach { row ->
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(1.5.dp)) {
                         row.forEach { (key, name) ->
-                            EffectsCategoryTile(catalog, key, name, creators, Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp)) { category = key }
+                            if (key == "filters") FilterCategoryTile(catalog, filters, name, Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp)) { category = key }
+                            else EffectsCategoryTile(catalog, key, name, creators, Modifier.weight(1f).height(66.5.dp).padding(bottom = 1.5.dp)) { category = key }
                         }
                         repeat((if (twoPane) 4 else 2) - row.size) { Spacer(Modifier.weight(1f)) }
                     }

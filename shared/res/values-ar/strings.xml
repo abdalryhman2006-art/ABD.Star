@@ -4071,4 +4071,5 @@
         <item quantity="many">سيُضاف %1$s تأثيرًا</item>
         <item quantity="other">سيُضاف %1$s تأثير</item>
     </plurals>
+    <string name="filters">فلاتر</string>
 </resources>

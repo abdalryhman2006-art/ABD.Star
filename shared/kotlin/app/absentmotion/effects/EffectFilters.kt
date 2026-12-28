@@ -67,3 +67,6 @@ fun EffectFilter.node(catalog: EffectCatalog, strength: Float = strengthDefault,
     val preset = EffectPreset(name, values(strength), emptyMap(), slug)
     return runCatching { definition.instance(preset, lengthMs) }.getOrNull()
 }
+
+fun loadFilters(context: app.absentmotion.platform.Context): List<EffectFilter> =
+    runCatching { context.assets.open("effects/filters.json").bufferedReader().use { it.readText() } }.map(::parseFilters).getOrDefault(emptyList())
