@@ -502,7 +502,7 @@ private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, 
             enter = fadeIn(fade),
             exit = fadeOut(fade),
         ) {
-            HomeTitle(settings)
+            HomeTitle()
         }
         AnimatedVisibility(
             !searching,

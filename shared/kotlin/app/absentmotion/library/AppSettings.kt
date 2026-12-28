@@ -105,18 +105,6 @@ class AppSettings(internal val context: Context) {
         get() = uiFontState
         set(value) { uiFontState = value; prefs.edit().putString("uiFont", value).apply() }
 
-    // Added for ABD.Star on 2026-12-28: the Neon theme's own switches, both off the other looks.
-    var neonMotion: Boolean
-        get() = neonMotionState
-        set(value) { prefs.edit().putBoolean("neonMotion", value).apply(); neonMotionState = value }
-
-    var neonDarkText: Boolean
-        get() = neonDarkTextState
-        set(value) { prefs.edit().putBoolean("neonDarkText", value).apply(); neonDarkTextState = value }
-
-    private var neonMotionState by mutableStateOf(prefs.getBoolean("neonMotion", true))
-    private var neonDarkTextState by mutableStateOf(prefs.getBoolean("neonDarkText", false))
-
     private var homePictureState by mutableStateOf(prefs.getString("homePicture", null))
     private var homePictureOpacityState by mutableIntStateOf(prefs.getInt("homePictureOpacity", 30).coerceIn(0, 100))
 
@@ -624,7 +612,6 @@ class AppSettings(internal val context: Context) {
     val themeLabel: UiText get() = themes.firstOrNull { it.first == themeState }?.second ?: builtInThemeName(Themes.DEFAULT)
 
     private fun builtInThemeName(id: String) = when (id) {
-        "Neon" -> txt(R.string.theme_neon)
         "Daylight" -> txt(R.string.theme_daylight)
         "LightGreen" -> txt(R.string.theme_light_green)
         "Dark" -> txt(R.string.theme_dark)

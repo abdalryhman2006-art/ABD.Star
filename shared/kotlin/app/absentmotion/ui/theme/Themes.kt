@@ -48,8 +48,6 @@ object ThemeFile {
 object Themes {
     const val CUSTOM = "custom"
     const val SYSTEM = "system"
-    // Added for ABD.Star on 2026-12-28: the glass pill look is a theme of its own, never the default.
-    const val NEON = "Neon"
     val DEFAULT = Palette.BuiltIn.first().first
     const val MAX_BYTES = 64 * 1024
     val DEVICES = listOf("phone", "tablet", "computer")
@@ -60,7 +58,7 @@ object Themes {
         if (desktop) "computer" else if (app.absentmotion.ui.editor.isTablet(smallestWidthDp)) "tablet" else "phone"
 
     private val OwnId = Regex("$CUSTOM(\\d{0,6})")
-    private val Fixed = setOf(SYSTEM, DEFAULT, "Dark", NEON)
+    private val Fixed = setOf(SYSTEM, DEFAULT, "Dark")
 
     private fun ownNumber(id: String): Int = id.removePrefix(CUSTOM).toIntOrNull() ?: 1
 
