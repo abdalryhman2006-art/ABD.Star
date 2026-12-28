@@ -451,7 +451,6 @@ private val lastScroll = intArrayOf(0, 0)
 
 private const val SearchAnimMs = 200
 
-@Composable
 internal const val ABD_CHAT_PACKAGE = "com.onrender.abdchat_backend.twa"
 internal const val ABD_CHAT_SITE = "https://abdchat-backend.onrender.com/"
 
@@ -463,6 +462,7 @@ internal fun openAbdChat(context: android.content.Context, openSite: () -> Unit)
     openSite()
 }
 
+@Composable
 private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, page: Int, onSearch: (String?) -> Unit, settings: AppSettings, onCustomizeTools: () -> Unit) {
     val searching = search != null
     val context = androidx.compose.ui.platform.LocalContext.current

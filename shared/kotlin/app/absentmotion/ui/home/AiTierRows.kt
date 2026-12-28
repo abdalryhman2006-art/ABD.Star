@@ -82,7 +82,7 @@ internal fun AiTierRows() {
                     }
                 }
                 if (busy != null) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 10.dp), progress = { fraction }, color = Am.Accent)
+                    LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), color = Am.Accent)
                     Text(AppText.get(R.string.ai_downloading_model), Modifier.padding(top = 6.dp), color = Am.HomeMid, fontSize = 12.sp)
                 }
                 if (failure) Text(AppText.get(R.string.ai_model_download_failed), Modifier.padding(top = 8.dp), color = Am.HomeMid, fontSize = 12.sp)
