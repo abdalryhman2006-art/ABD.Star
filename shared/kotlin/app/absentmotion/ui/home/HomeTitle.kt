@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,8 +41,10 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.library.AppSettings
@@ -169,21 +172,23 @@ private fun NeonTitle(motion: Boolean, darkText: Boolean) {
             .drawBehind { neonPill(phases.sweep, phases.orbit, phases.twinkle, darkText) },
         contentAlignment = Alignment.Center,
     ) {
-        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("ABD", style = style)
-            Spacer(Modifier.width(9.dp))
-            Canvas(Modifier.size(18.dp)) {
-                val glow = size.minDimension * 0.95f
-                drawCircle(
-                    Brush.radialGradient(listOf(NeonPink.copy(alpha = 0.55f), NeonPink.copy(alpha = 0f)), center = center, radius = glow),
-                    radius = glow,
-                    center = center,
-                )
-                drawPath(starPath(center, size.minDimension * 0.52f), NeonPink)
-                drawPath(starPath(center, size.minDimension * 0.30f), Color(0xFFFFD3E2).copy(alpha = 0.75f))
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("ABD", style = style)
+                Spacer(Modifier.width(9.dp))
+                Canvas(Modifier.size(18.dp)) {
+                    val glow = size.minDimension * 0.95f
+                    drawCircle(
+                        Brush.radialGradient(listOf(NeonPink.copy(alpha = 0.55f), NeonPink.copy(alpha = 0f)), center = center, radius = glow),
+                        radius = glow,
+                        center = center,
+                    )
+                    drawPath(starPath(center, size.minDimension * 0.52f), NeonPink)
+                    drawPath(starPath(center, size.minDimension * 0.30f), Color(0xFFFFD3E2).copy(alpha = 0.75f))
+                }
+                Spacer(Modifier.width(9.dp))
+                Text("Star", style = style)
             }
-            Spacer(Modifier.width(9.dp))
-            Text("Star", style = style)
         }
     }
 }
