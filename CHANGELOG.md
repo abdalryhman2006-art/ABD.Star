@@ -6,6 +6,17 @@ All notable changes to AbsentMotion are listed here, newest first. The format fo
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on
 2026-10-12.
 
+## [1.1.0]
+
+### Added
+- Cut a clip on every music beat: the beat sheet has a Cut on every beat button under the markers.
+- Remove silent gaps from a clip: it finds the quiet stretches, splits there, drops them and pulls the rest back to back.
+- Templates, Ready-made tab: five shipped looks (title card, hook, caption, end card, quote) that open as a new project.
+- New project from a video: the From video chip takes the video's own size, and the clip is added when the project opens.
+
+### Changed
+- Adding a photo or a video opens the phone's gallery picker instead of the Files app. Files stays for project import, backup, QR and presets.
+
 ## [1.0.0]
 
 ### Changed
