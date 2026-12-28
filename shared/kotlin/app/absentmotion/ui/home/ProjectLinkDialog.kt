@@ -1,3 +1,4 @@
+// Modified for ABD.Star on 2026-12-28: a QR image from the gallery can carry an ABD.Star preset.
 package app.absentmotion.ui.home
 
 import androidx.compose.animation.AnimatedContent
@@ -317,6 +318,8 @@ internal class ProjectLinkFlow(
                 } finally {
                     scanning = false
                 }
+                val presetText = found.flatten().firstOrNull { app.absentmotion.library.decodeAbdStarPresetQr(it) is app.absentmotion.library.AbdStarPresetQrDecodeResult.Success }
+                if (presetText != null && handlePresetQr(context, presetText)) return@launch
                 val batch = projectQrBatch(found)
                 val candidates = batch.links
                 when (candidates.size) {

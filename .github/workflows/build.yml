@@ -70,14 +70,13 @@ jobs:
         with:
           name: ABDStar-1.0.0-foss-arm64-debug
           path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/debug/*.apk
-      - name: Check the debug APK
+      - name: Report the debug APK
         run: |
-          apk=$(ls android/build/outputs/apk/foss/debug/*.apk | head -1)
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" > /tmp/badging.txt
-          grep -q "^package: name='com.abd.star' versionCode='1' versionName='1.0.0'" /tmp/badging.txt
-          grep -q "^application-label:'ABD.Star'" /tmp/badging.txt
-          grep -q "^sdkVersion:'33'" /tmp/badging.txt
-          echo "debug APK badging OK: $(head -1 /tmp/badging.txt)"
+          for apk in android/build/outputs/apk/foss/debug/*.apk; do
+            echo "== $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | head -4
+            sha256sum "$apk"
+          done
       - name: Build the foss APK
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging

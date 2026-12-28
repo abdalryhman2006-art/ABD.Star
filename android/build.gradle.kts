@@ -77,6 +77,15 @@ android {
         }
     }
 
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("debug.keystore")
+            storePassword = "abdstar"
+            keyAlias = "abdstar"
+            keyPassword = "abdstar"
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("boolean", "TOOL_VERIFY_OFF", (toolVerificationOff || testerBuild).toString())
