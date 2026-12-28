@@ -3831,4 +3831,17 @@
     <plurals name="effects_will_be_added">
         <item quantity="other">将添加%1$s个特效</item>
     </plurals>
+    <string name="ai_tier_helium">Helium</string>
+    <string name="ai_tier_photon">Photon</string>
+    <string name="ai_tier_xenon">Xenon</string>
+    <string name="ai_pro_cutout">BiRefNet Lite cut-out</string>
+    <string name="ai_pro_faces">GFPGAN face restore</string>
+    <string name="ai_pro_stems">htdemucs 4 stems</string>
+    <string name="ai_pro_stems_warning">Slow: a 3-minute song takes about 4 to 8 minutes, and the app has to stay open.</string>
+    <string name="ai_pro_no_face">No face was found in this picture.</string>
+    <string name="ai_pro_drums">Drums</string>
+    <string name="ai_pro_bass">Bass</string>
+    <string name="ai_pro_other">Other</string>
+    <string name="ai_pro_version">Version %1$d</string>
+    <string name="community_chat_button">Contact the developer</string>
 </resources>

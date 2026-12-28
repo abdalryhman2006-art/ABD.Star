@@ -24,6 +24,7 @@ private const val CUTOUT_LARGE_RAM = 11_000_000_000L
 enum class CutoutQuality(@StringRes val title: Int, @StringRes val hint: Int) {
     Standard(R.string.cutout_standard, R.string.cutout_standard_hint),
     Best(R.string.cutout_best, R.string.cutout_best_hint),
+    Pro(R.string.ai_pro_cutout, R.string.cutout_best_hint),
 }
 
 internal class CutoutChoice(private val read: () -> String?, private val write: (String) -> Unit) {

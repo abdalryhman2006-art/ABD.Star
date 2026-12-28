@@ -409,7 +409,11 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         result = when (action) {
                             AiAction.Background -> {
                                 val limit = state.engine.maxPictureSize()
-                                bestOrStandard(quality,
+                                if (quality == CutoutQuality.Pro && ProCutout.offered) {
+                                    if (!ProModel.Matte.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
+                                    ProCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                                    ProCutout.run(context, source, original, limit, report)
+                                } else bestOrStandard(quality,
                                     install = {
                                         if (!AiModel.Cutout.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
                                         BestCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
