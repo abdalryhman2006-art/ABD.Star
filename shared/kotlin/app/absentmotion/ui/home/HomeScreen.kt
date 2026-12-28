@@ -451,9 +451,22 @@ private val lastScroll = intArrayOf(0, 0)
 
 private const val SearchAnimMs = 200
 
+internal const val ABD_CHAT_PACKAGE = "com.onrender.abdchat_backend.twa"
+internal const val ABD_CHAT_SITE = "https://abdchat-backend.onrender.com/"
+
+internal fun openAbdChat(context: android.content.Context, openSite: () -> Unit) {
+    if (!app.absentmotion.platform.PlatformFeatures.desktop) {
+        val intent = runCatching { context.packageManager.getLaunchIntentForPackage(ABD_CHAT_PACKAGE) }.getOrNull()
+        if (intent != null && runCatching { context.startActivity(intent) }.isSuccess) return
+    }
+    openSite()
+}
+
 @Composable
 private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, page: Int, onSearch: (String?) -> Unit, settings: AppSettings, onCustomizeTools: () -> Unit) {
     val searching = search != null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val links = androidx.compose.ui.platform.LocalUriHandler.current
     var shownText by remember { mutableStateOf(search.orEmpty()) }
     if (search != null) shownText = search
     val focus = LocalFocusManager.current
@@ -465,13 +478,19 @@ private fun TopBar(onMenu: () -> Unit, onSettings: () -> Unit, search: String?, 
     val fade = remember { tween<Float>(SearchAnimMs, easing = FastOutSlowInEasing) }
     val size = remember { tween<IntSize>(SearchAnimMs, easing = FastOutSlowInEasing) }
     Box(Modifier.fillMaxWidth().height(57.dp)) {
-        Box(Modifier.align(Alignment.CenterStart).size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
-            Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
-            HoldName(stringResource(R.string.settings))
+        Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(50.dp).clickable(onClick = onMenu), contentAlignment = Alignment.Center) {
+                Icon(HomeIcons.Menu, stringResource(R.string.settings), Modifier.size(24.dp), tint = Am.Navy)
+                HoldName(stringResource(R.string.settings))
+            }
+            Box(Modifier.size(42.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = { openAbdChat(context) { runCatching { links.openUri(ABD_CHAT_SITE) } } }), contentAlignment = Alignment.Center) {
+                Icon(HomeIcons.Chat, stringResource(R.string.community_chat_button), Modifier.size(22.dp), tint = Am.Navy)
+                HoldName(stringResource(R.string.community_chat_button))
+            }
         }
         AnimatedVisibility(
             !searching,
-            Modifier.align(Alignment.CenterStart).padding(start = 50.dp),
+            Modifier.align(Alignment.CenterStart).padding(start = 94.dp),
             enter = fadeIn(fade),
             exit = fadeOut(fade),
         ) {

@@ -546,6 +546,7 @@ internal fun DemoModeRow(settings: AppSettings, onDemoMode: (Boolean) -> Unit) {
 internal fun AiRows() {
     CaptionModelRow()
     CutoutRows()
+    AiTierRows()
     AiModelRows()
     DownloaderRow()
 }
@@ -743,7 +744,7 @@ private fun CutoutRows() {
     val choice = remember { app.absentmotion.ai.CutoutChoice.of(context) }
     var chosen by remember { mutableStateOf(choice.saved) }
     var bytes by remember { mutableLongStateOf(model.onDisk(context)) }
-    val qualities = app.absentmotion.ai.CutoutQuality.entries
+    val qualities = app.absentmotion.ai.CutoutQuality.entries.filter { it != app.absentmotion.ai.CutoutQuality.Pro || app.absentmotion.ai.ProCutout.offered }
     Divider(10.dp)
     ChoicesBlock(R.string.settings_cutout_quality) {
         Column(Modifier.selectableGroup()) {

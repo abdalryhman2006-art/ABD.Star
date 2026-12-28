@@ -194,3 +194,15 @@ internal fun Scene.withSplitSound(layer: Layer, voice: AiMedia, rest: AiMedia, v
     val silent = update(layer.id) { it.copy(node = it.node.withChild(GainRef.name, XmlNode(GainRef.name, mapOf("value" to formatFloats(floatArrayOf(0f)))))) }
     return silent.add(part(rest, restName), listOf(rest.declaration)).add(part(voice, voiceName), listOf(voice.declaration))
 }
+
+internal fun Scene.withSplitStems(layer: Layer, parts: List<Pair<AiMedia, String>>): Scene? {
+    if (parts.isEmpty()) return null
+    val sound = if (layer.kind == "audio") layer else layer.extractedAudio(Layer.newId()) ?: return null
+    fun part(media: AiMedia, name: String) =
+        Layer(sound.node.with("id", "${Layer.newId()}").with("src", media.declaration.uri).with("label", listOf(layer.label, name).filter { it.isNotBlank() }.joinToString(" - ")).let { node ->
+            node.copy(children = node.children.filterNot { it.name == AI_TAG })
+        })
+    var scene = update(layer.id) { it.copy(node = it.node.withChild(GainRef.name, XmlNode(GainRef.name, mapOf("value" to formatFloats(floatArrayOf(0f)))))) }
+    for ((media, name) in parts) scene = scene.add(part(media, name), listOf(media.declaration))
+    return scene
+}

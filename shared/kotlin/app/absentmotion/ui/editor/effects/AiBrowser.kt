@@ -343,12 +343,19 @@ private fun missingBytes(model: app.absentmotion.ai.AiModel): Long =
 @Composable
 internal fun AiStemsDialog(tools: AiTools) {
     if (tools.stemsSetup == null) return
-    val missing = missingBytes(app.absentmotion.ai.AiModel.SoundSplit)
+    val context = LocalContext.current
+    val pro = app.absentmotion.ai.ProEngineHost.usable(context, app.absentmotion.ai.ProModel.Stems)
+    val four = pro && tools.stemsFour
+    val missing = if (four) (if (app.absentmotion.ai.ProModel.Stems.installed(context)) 0L else app.absentmotion.ai.ProModel.Stems.bytes)
+        else missingBytes(app.absentmotion.ai.AiModel.SoundSplit)
     AppDialog(onDismissRequest = { tools.stemsSetup = null },
         title = { Text(stringResource(AiAction.Stems.title), color = Am.OnDark) },
         text = {
             Column {
-                Text(stringResource(R.string.split_sound_about), color = Am.OnDark, fontSize = 14.sp)
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AiChoice(!four, stringResource(R.string.split_sound_title), stringResource(R.string.split_sound_about)) { tools.stemsFour = false }
+                    if (pro) AiChoice(four, stringResource(R.string.ai_pro_stems), stringResource(R.string.ai_pro_stems_warning)) { tools.stemsFour = true }
+                }
                 if (missing > 0) Text(stringResource(R.string.ai_download_once, formatBytes(missing)), Modifier.padding(top = 8.dp), color = Am.Caption, fontSize = 12.sp, lineHeight = 17.sp)
             }
         },
@@ -519,7 +526,9 @@ internal fun AiEnhanceDialog(tools: AiTools, scene: Scene, onQuickSharpen: () ->
     var help by remember { mutableStateOf<EnhanceMode?>(null) }
     var estimate by remember { mutableStateOf<String?>(null) }
     var cannot by remember { mutableStateOf(false) }
-    val missing = options.models.filterNot { it.installed(context) }.sumOf { it.bytes }
+    val restoreFaces = image && options.mode == EnhanceMode.Faces && options.restore && app.absentmotion.ai.ProEngineHost.usable(context, app.absentmotion.ai.ProModel.Faces)
+    val missing = if (restoreFaces) (if (app.absentmotion.ai.ProModel.Faces.installed(context)) 0L else app.absentmotion.ai.ProModel.Faces.bytes)
+        else options.models.filterNot { it.installed(context) }.sumOf { it.bytes }
     LaunchedEffect(options, layer, media) {
         estimate = null
         cannot = false
@@ -563,6 +572,11 @@ internal fun AiEnhanceDialog(tools: AiTools, scene: Scene, onQuickSharpen: () ->
                 }
                 if (!image) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     if (options.mode == EnhanceMode.Sharpen) EnhanceSwitch(stringResource(R.string.ai_enhance_quick), options.quick) { tools.enhance = options.copy(quick = it) }
+                }
+                if (image && options.mode == EnhanceMode.Faces && app.absentmotion.ai.ProEngineHost.usable(context, app.absentmotion.ai.ProModel.Faces)) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        EnhanceSwitch(stringResource(R.string.ai_pro_faces), options.restore) { tools.enhance = options.copy(restore = it) }
+                    }
                 }
                 Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     if (options.usesAi && !options.cartoon && !options.max) EnhanceSwitch(stringResource(R.string.ai_enhance_grain), options.grain) { tools.enhance = options.copy(grain = it) }

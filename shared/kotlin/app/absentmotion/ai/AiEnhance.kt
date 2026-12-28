@@ -45,7 +45,7 @@ enum class EnhanceMode(val xml: String, @StringRes val title: Int, @StringRes va
     fun fits(width: Int, height: Int): Boolean = width > 0 && height > 0 && min(width, height) <= maxShortSide
 }
 
-data class EnhanceOptions(val mode: EnhanceMode = EnhanceMode.Upscale2, val cartoon: Boolean = false, val grain: Boolean = false, val quick: Boolean = false, val max: Boolean = false) {
+data class EnhanceOptions(val mode: EnhanceMode = EnhanceMode.Upscale2, val cartoon: Boolean = false, val grain: Boolean = false, val quick: Boolean = false, val max: Boolean = false, val restore: Boolean = false) {
     internal val model: AiModel get() = when {
         max && cartoon -> AiModel.CartoonMax
         max -> AiModel.DetailMax
@@ -56,7 +56,7 @@ data class EnhanceOptions(val mode: EnhanceMode = EnhanceMode.Upscale2, val cart
     internal val models: List<AiModel> get() = listOfNotNull(model, blend)
     internal fun forPlatform(image: Boolean, desktop: Boolean): EnhanceOptions = copy(max = max && image && desktop)
     val usesAi: Boolean get() = !(mode == EnhanceMode.Sharpen && quick)
-    val xml: String get() = mode.xml + (if (cartoon) "+cartoon" else "") + (if (!cartoon && grain) "+grain" else "") + (if (max) "+max" else "")
+    val xml: String get() = mode.xml + (if (cartoon) "+cartoon" else "") + (if (!cartoon && grain) "+grain" else "") + (if (max) "+max" else "") + (if (restore) "+restore" else "")
 
     internal fun gmacPerFrame(width: Int, height: Int): Double = model.gmacPerMegapixel *
         if (mode == EnhanceMode.Faces) FACE_MEGAPIXELS else width.toDouble() * height / 1e6 * TILE_OVERHEAD
@@ -65,7 +65,7 @@ data class EnhanceOptions(val mode: EnhanceMode = EnhanceMode.Upscale2, val cart
         fun parse(xml: String?): EnhanceOptions? {
             val parts = xml?.split('+') ?: return null
             val mode = EnhanceMode.entries.firstOrNull { it.xml == parts.first() } ?: return null
-            return EnhanceOptions(mode, "cartoon" in parts, "grain" in parts, max = "max" in parts)
+            return EnhanceOptions(mode, "cartoon" in parts, "grain" in parts, max = "max" in parts, restore = "restore" in parts)
         }
     }
 }

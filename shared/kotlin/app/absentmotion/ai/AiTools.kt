@@ -118,6 +118,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
     var videoSetup by mutableStateOf<Layer?>(null)
     var noiseSetup by mutableStateOf<Layer?>(null)
     var stemsSetup by mutableStateOf<Layer?>(null)
+    var stemsFour by mutableStateOf(false)
     var depthSetup by mutableStateOf<Layer?>(null)
     var depthLook by mutableStateOf(DepthLook.Gray)
     var noiseSource by mutableStateOf(NoiseSource.Voice)
@@ -281,13 +282,19 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                 if (action == AiAction.Enhance) {
                     val options = enhance.forPlatform(layer.mediaFill?.video == false, app.absentmotion.platform.PlatformFeatures.desktop)
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
-                    for (model in options.models) if (!model.installed(context)) {
+                    val image = !layer.mediaFill!!.video
+                    val restore = image && options.mode == EnhanceMode.Faces && options.restore && ProEngineHost.usable(context, ProModel.Faces)
+                    if (restore) {
+                        report(0f, AppText.get(R.string.ai_downloading_model))
+                        ProRestore.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                    } else for (model in options.models) if (!model.installed(context)) {
                         report(0f, AppText.get(R.string.ai_downloading_model))
                         model.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
                     }
-                    val image = !layer.mediaFill!!.video
                     val output = withContext(Dispatchers.IO) {
-                        (if (image) AiEnhance.image(context, layer.mediaFill!!.uri, media, options, report) else AiEnhance.run(context, layer, media, options, report)).also { result = it }
+                        (if (restore) ProRestore.run(context, layer.mediaFill!!.uri, media, state.engine.maxPictureSize(), report)
+                        else if (image) AiEnhance.image(context, layer.mediaFill!!.uri, media, options, report)
+                        else AiEnhance.run(context, layer, media, options, report)).also { result = it }
                     }
                     ensureActive()
                     check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
@@ -328,14 +335,32 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         }.withMedia(output.declaration)
                     }
                 } else if (action == AiAction.Stems) {
-                    fetched(AiModel.SoundSplit, report)
                     val source = layer.node["src"] ?: layer.mediaFill!!.uri
-                    val (voice, rest) = withContext(Dispatchers.IO) { SoundSplit.run(context, source, report).also { result = it.first; second = it.second } }
-                    ensureActive()
-                    check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
-                    val next = checkNotNull(state.scene.withSplitSound(layer, voice, rest, AppText.get(R.string.split_sound_voice), AppText.get(R.string.split_sound_rest))) { AppText.get(R.string.ai_unable_to_process) }
-                    state.edit { next }
-                    state.revealCount++
+                    if (stemsFour && ProEngineHost.usable(context, ProModel.Stems)) {
+                        val engine = checkNotNull(ProEngineHost.engine) { AppText.get(R.string.ai_runtime_unavailable) }
+                        if (!ProModel.Stems.installed(context)) {
+                            report(0f, AppText.get(R.string.ai_downloading_model))
+                            ProModel.Stems.download(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                        }
+                        val files = List(4) { aiFile(context, "wav") }
+                        val lengths = withContext(Dispatchers.IO) { engine.separateStems(context, source, files, report) }
+                        val names = listOf(R.string.ai_pro_drums, R.string.ai_pro_bass, R.string.ai_pro_other, R.string.split_sound_voice)
+                        val parts = files.mapIndexed { index, file -> aiMedia(context, file, "audio/wav", mapOf("duration" to "${lengths.getOrElse(index) { 0 }}")) to AppText.get(names[index]) }
+                        result = parts.first().first
+                        ensureActive()
+                        check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
+                        val next = checkNotNull(state.scene.withSplitStems(layer, parts)) { AppText.get(R.string.ai_unable_to_process) }
+                        state.edit { next }
+                        state.revealCount++
+                    } else {
+                        fetched(AiModel.SoundSplit, report)
+                        val (voice, rest) = withContext(Dispatchers.IO) { SoundSplit.run(context, source, report).also { result = it.first; second = it.second } }
+                        ensureActive()
+                        check(state.scene.layer(layer.id) == layer) { AppText.get(R.string.ai_layer_changed) }
+                        val next = checkNotNull(state.scene.withSplitSound(layer, voice, rest, AppText.get(R.string.split_sound_voice), AppText.get(R.string.split_sound_rest))) { AppText.get(R.string.ai_unable_to_process) }
+                        state.edit { next }
+                        state.revealCount++
+                    }
                 } else if (action == AiAction.Depth) {
                     fetched(AiModel.Depth, report)
                     val media = checkNotNull(state.scene.media(layer.mediaFill!!.uri)) { AppText.get(R.string.ai_video_missing) }
@@ -409,7 +434,11 @@ class AiTools(private val context: Context, private val state: EditorState, priv
                         result = when (action) {
                             AiAction.Background -> {
                                 val limit = state.engine.maxPictureSize()
-                                bestOrStandard(quality,
+                                if (quality == CutoutQuality.Pro && ProCutout.offered) {
+                                    if (!ProModel.Matte.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
+                                    ProCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
+                                    ProCutout.run(context, source, original, limit, report)
+                                } else bestOrStandard(quality,
                                     install = {
                                         if (!AiModel.Cutout.installed(context)) report(0f, AppText.get(R.string.ai_downloading_model))
                                         BestCutout.install(context) { fraction -> progress = fraction.coerceIn(0f, 1f) }
