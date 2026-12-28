@@ -378,7 +378,6 @@ private fun SheetBody(form: Form, settings: AppSettings, card: Boolean, onClose:
                 HoldName(stringResource(R.string.cancel))
             }
             Text(stringResource(R.string.home_new_project), Modifier.padding(start = 4.dp).weight(1f), color = Am.Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            TimelineChoice(form)
         }
         if (pinned) Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { ProjectFields(form, settings, card) }
         else ProjectFields(form, settings, card)
@@ -387,33 +386,12 @@ private fun SheetBody(form: Form, settings: AppSettings, card: Boolean, onClose:
         Spacer(Modifier.height(if (card) 32.dp else 28.dp))
         if (!card) {
             Box(Modifier.fillMaxWidth().height(60.dp)) {
-                TimelineChoice(form, Modifier.align(Alignment.CenterStart).padding(start = 32.dp))
                 Box(
                     Modifier.align(Alignment.Center).size(60.dp).clickable(onClick = onClose),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(HomeIcons.Close, stringResource(R.string.cancel), Modifier.size(24.dp), tint = Am.Navy)
                     HoldName(stringResource(R.string.cancel))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TimelineChoice(form: Form, modifier: Modifier = Modifier) {
-    Column(modifier.width(124.dp)) {
-        Text(stringResource(R.string.timeline_style), color = DimText, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 1)
-        Row(Modifier.fillMaxWidth().height(32.dp).clip(FieldShape).background(Am.Card).selectableGroup()) {
-            for (tracks in listOf(false, true)) {
-                val on = form.tracks == tracks
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().background(if (on) Am.Navy else Color.Transparent, FieldShape)
-                        .selectable(selected = on, role = Role.RadioButton) { form.tracks = tracks }.padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(if (tracks) R.string.timeline_style_tracks else R.string.timeline_style_layers), color = if (on) Am.OnNavyAccent else Am.Navy, maxLines = 1,
-                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp, 13.sp, 0.5.sp))
                 }
             }
         }
@@ -451,6 +429,10 @@ private fun ColumnScope.ProjectFields(form: Form, settings: AppSettings, card: B
                     pages.animateScrollToPage(1)
                 }
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FromImageChips(form, 44.dp * textScale)
         }
         Spacer(Modifier.height(16.dp))
         FormRow(stringResource(R.string.newproject_frame_rate)) { FrameRateField(form) }
@@ -829,7 +811,6 @@ internal fun SavedSizeStrip(form: Form, settings: AppSettings, chips: Boolean, o
                 }
             }
         }
-        FromImageChips(form, 44.dp * textScale)
     }
     naming?.let { (target, initial) ->
         SizeNameDialog(
