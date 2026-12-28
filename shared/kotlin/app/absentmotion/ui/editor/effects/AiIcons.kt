@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import app.absentmotion.ai.AiAction
 
 /**
@@ -103,11 +104,13 @@ internal fun DrawScope.drawAiGlyph(action: AiAction?) {
             sparkle(unit, 17.4f, 6.6f, 3.1f, 1.3f, 0.9f)
         }
         AiAction.Remove -> {
-            drawRoundRect(Color.White, topLeft = at(unit, 8.4f, 6.4f), size = Size(unit * 7.4f, unit * 4.6f),
-                cornerRadius = CornerRadius(unit * 2.2f), style = stroke(unit))
-            line(unit, 9.6f, 15.2f, 14.6f, 10.2f)
-            line(unit, 3.4f, 18.4f, 9.2f, 18.4f)
-            sparkle(unit, 18.4f, 8f, 2.6f, 1.1f, 0.9f)
+            // eraser: one bar tilted across the tile, split by its collar, a wiped trail behind it
+            rotate(-32f, pivot = Offset(size.width / 2, size.height / 2)) {
+                drawRoundRect(Color.White, topLeft = at(unit, 5.4f, 8.8f), size = Size(unit * 13.2f, unit * 6.4f),
+                    cornerRadius = CornerRadius(unit * 3.2f), style = stroke(unit))
+                line(unit, 11.6f, 8.8f, 11.6f, 15.2f)
+            }
+            sparkle(unit, 19f, 6.6f, 2.5f, 1.05f, 0.9f)
         }
         AiAction.Split -> {
             for (index in 0..2) {
