@@ -66,12 +66,12 @@ jobs:
         run: tools/build_skia.sh
       - name: Build the debug APK that installs on a phone
         run: ./gradlew :app:assembleFossDebug --no-daemon
-      - name: Check the debug APK
-        run: python3 tools/apk_check.py --any-signer android/build/outputs/apk/foss/debug/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ABDStar-1.0.0-foss-arm64-debug
           path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/debug/*.apk
+      - name: Check the debug APK
+        run: python3 tools/apk_check.py --any-signer android/build/outputs/apk/foss/debug/*.apk
       - name: Build the foss APK
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
