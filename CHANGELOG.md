@@ -6,12 +6,6 @@ All notable changes to AbsentMotion are listed here, newest first. The format fo
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on
 2026-10-12.
 
-## [1.1.1]
-
-### Fixed
-- The new project sheet shows the From image and From video chips on every aspect ratio. They were inside the custom-size strip, so they only appeared when a custom size was chosen.
-- The timeline style row is gone from the create sheet; the same setting lives in Settings.
-
 ## [1.1.0]
 
 ### Added

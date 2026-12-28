@@ -1,1 +1,0 @@
-The new-project sheet now has From image and From video chips on every aspect ratio, not only on a custom size. The timeline style row moved out of the create sheet.

@@ -124,9 +124,6 @@ internal fun DeskNewProject(
             AnimatedVisibility(form.aspect == CUSTOM, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 Box(Modifier.padding(top = 10.dp)) { DeskSavedSizes(form, settings) }
             }
-            Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FromImageChips(form, 40.dp)
-            }
             }
             FormRow(stringResource(R.string.newproject_frame_rate), null) {
                 DeskDropdown("${form.fps} fps", FrameRates, { "$it fps" }, form.fps, { form.fps = it }, Modifier.fillMaxWidth())
@@ -268,6 +265,7 @@ private fun DeskSavedSizes(form: Form, settings: AppSettings) {
                 Alignment.Center,
             ) { Text(stringResource(R.string.newproject_save_size_chip), color = Am.Navy, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
         }
+        FromImageChips(form, 40.dp, shape)
         settings.savedSizes.forEach { size ->
             var menuAt by remember { mutableStateOf<IntOffset?>(null) }
             Hint("${size.name}  ${size.label}") {
