@@ -675,7 +675,6 @@ internal fun <T> Pills(options: List<T>, selected: T, enabled: Boolean, label: @
     }
 }
 
-/** Helium green, Photon purple, Xenon red, the colours the design uses. */
 internal val AiTierColors = mapOf(
     AiTier.Helium to Color(0xFF34C77B),
     AiTier.Photon to Color(0xFF9B6BF0),
@@ -692,7 +691,6 @@ private fun AiModelPill(label: String, tint: Color, on: Boolean, modifier: Modif
     }
 }
 
-/** One pill per model the tile can run: the one it uses now at full strength, the rest dimmed. */
 @Composable
 internal fun AiModelBadges(action: AiAction) {
     val context = LocalContext.current
@@ -708,7 +706,6 @@ internal fun AiModelBadges(action: AiAction) {
     }
 }
 
-/** The header: AI, the current model in its colour, and a list to switch it. */
 @Composable
 internal fun AiModelHeader(modifier: Modifier = Modifier) {
     val context = LocalContext.current
