@@ -39,6 +39,8 @@ import app.absentmotion.Feature
 import app.absentmotion.Risk
 import app.absentmotion.Tier
 import app.absentmotion.ai.AiNative
+import app.absentmotion.ai.AiModelChoice
+import app.absentmotion.ai.AiTier
 import app.absentmotion.ui.RiskDialog
 import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ai.AiVerdict
@@ -54,6 +56,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.window.Popup
 import androidx.compose.ui.text.font.FontWeight
 import app.absentmotion.ai.AiKind
 import app.absentmotion.ai.MAX_SMOOTH_FRAMES
@@ -132,70 +136,7 @@ internal fun DrawScope.drawAiBackdrop(action: AiAction?) {
     }
     val cx = size.width / 2; val cy = size.height / 2
     val unit = minOf(size.width, size.height)
-    when (action) {
-        AiAction.Background -> {
-            drawCircle(Color.White.copy(alpha = 0.85f), unit * 0.1f, Offset(cx, cy - unit * 0.12f))
-            drawPath(Path().apply {
-                moveTo(cx - unit * 0.22f, cy + unit * 0.22f)
-                cubicTo(cx - unit * 0.22f, cy - unit * 0.05f, cx + unit * 0.22f, cy - unit * 0.05f, cx + unit * 0.22f, cy + unit * 0.22f)
-                close()
-            }, Color.White.copy(alpha = 0.85f))
-        }
-        AiAction.Noise -> {
-            for (i in -4..4) {
-                val h = unit * (if (i % 2 == 0) 0.13f else 0.23f)
-                val x = cx + i * unit * 0.06f
-                drawLine(Color.White.copy(alpha = 0.85f), Offset(x, cy - h), Offset(x, cy + h), unit * 0.022f, StrokeCap.Round)
-            }
-        }
-        AiAction.Video -> drawPath(Path().apply {
-            moveTo(cx - unit * 0.12f, cy - unit * 0.2f)
-            lineTo(cx + unit * 0.2f, cy); lineTo(cx - unit * 0.12f, cy + unit * 0.2f); close()
-        }, Color.White.copy(alpha = 0.85f))
-        AiAction.Enhance -> {
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.025f)
-            drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.02f), androidx.compose.ui.geometry.Size(unit * 0.2f, unit * 0.2f))
-            drawRect(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.22f, cy - unit * 0.22f), androidx.compose.ui.geometry.Size(unit * 0.44f, unit * 0.44f), style = stroke)
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(cx + unit * 0.02f, cy - unit * 0.02f), Offset(cx + unit * 0.15f, cy - unit * 0.15f), unit * 0.025f, StrokeCap.Round)
-        }
-        AiAction.Remove -> {
-            drawCircle(Color.White.copy(alpha = 0.35f), unit * 0.1f, Offset(cx, cy - unit * 0.12f))
-            drawPath(Path().apply {
-                moveTo(cx - unit * 0.22f, cy + unit * 0.22f)
-                cubicTo(cx - unit * 0.22f, cy - unit * 0.05f, cx + unit * 0.22f, cy - unit * 0.05f, cx + unit * 0.22f, cy + unit * 0.22f)
-                close()
-            }, Color.White.copy(alpha = 0.35f))
-            drawLine(Color.White.copy(alpha = 0.85f), Offset(cx - unit * 0.26f, cy + unit * 0.26f), Offset(cx + unit * 0.26f, cy - unit * 0.26f), unit * 0.05f, StrokeCap.Round)
-        }
-        AiAction.Split -> {
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.025f)
-            for (i in 0..2) {
-                val shift = (i - 1) * unit * 0.09f
-                drawRoundRect(Color.White.copy(alpha = 0.35f + i * 0.25f), Offset(cx - unit * 0.18f + shift, cy - unit * 0.18f - shift),
-                    androidx.compose.ui.geometry.Size(unit * 0.3f, unit * 0.3f), androidx.compose.ui.geometry.CornerRadius(unit * 0.04f), style = if (i == 2) androidx.compose.ui.graphics.drawscope.Fill else stroke)
-            }
-        }
-        AiAction.Smooth -> {
-            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.032f)
-            drawCircle(Color.White.copy(alpha = 0.28f), unit * 0.17f, Offset(cx - unit * 0.12f, cy), style = stroke)
-            drawCircle(Color.White.copy(alpha = 0.52f), unit * 0.18f, Offset(cx - unit * 0.04f, cy), style = stroke)
-            drawCircle(Color.White.copy(alpha = 0.9f), unit * 0.2f, Offset(cx + unit * 0.05f, cy), style = stroke)
-            drawPath(Path().apply {
-                moveTo(cx, cy - unit * 0.09f)
-                lineTo(cx + unit * 0.14f, cy)
-                lineTo(cx, cy + unit * 0.09f)
-                close()
-            }, Color.White.copy(alpha = 0.9f))
-        }
-        AiAction.Stems -> for (row in 0..1) for (i in -4..4) {
-            val h = unit * (if ((i + row) % 2 == 0) 0.05f else 0.1f)
-            val x = cx + i * unit * 0.06f
-            val y = cy + (row * 2 - 1) * unit * 0.14f
-            drawLine(Color.White.copy(alpha = if (row == 0) 0.9f else 0.45f), Offset(x, y - h), Offset(x, y + h), unit * 0.022f, StrokeCap.Round)
-        }
-        AiAction.Depth -> for (i in 0..3) drawCircle(Color.White.copy(alpha = 0.18f + i * 0.2f), unit * (0.25f - i * 0.06f), Offset(cx, cy + unit * 0.03f * i))
-        AiAction.Reverse, AiAction.Fix, null -> Unit
-    }
+    drawAiGlyph(action)
 }
 
 @Composable
@@ -212,6 +153,7 @@ internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
             Text(stringResource(action.title), Modifier.fillMaxWidth().height(26.dp).padding(top = 4.dp), color = Am.OnDark, fontSize = 8.sp,
                 lineHeight = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
         }
+        AiModelBadges(action)
         Text(reason?.text() ?: "", Modifier.fillMaxWidth().height(16.dp), color = Am.OnDark.copy(alpha = 0.7f), fontSize = 8.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
     }
@@ -439,7 +381,11 @@ internal fun AiCutoutDialog(tools: AiTools, scene: Scene) {
     val turn = (source?.let(scene::media) ?: mark?.media)?.orientation ?: 0
     val picture by produceState<ImageBitmap?>(null, source, turn) { value = source?.let { pickPicture(context, it, turn) } }
     LaunchedEffect(layer.id, bestInstalled) {
-        tools.cutoutQuality = if (bestInstalled) CutoutQuality.Best else CutoutQuality.Standard
+        tools.cutoutQuality = when {
+            !bestInstalled -> CutoutQuality.Standard
+            app.absentmotion.ai.AiModelChoice.used(AiAction.Background) == app.absentmotion.ai.AiTier.Helium -> CutoutQuality.Standard
+            else -> CutoutQuality.Best
+        }
     }
     AppDialog(onDismissRequest = { tools.cutoutSetup = null },
         title = { Text(stringResource(R.string.ai_remove_background), color = Am.OnDark) },
@@ -723,6 +669,79 @@ internal fun <T> Pills(options: List<T>, selected: T, enabled: Boolean, label: @
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (risk(option) != null) Icon(ExportIcons.Warning, null, Modifier.padding(end = 3.dp).size(12.dp), tint = Am.Warning)
                     Text(label(option), color = if (on) Am.Accent else Am.OnDark, fontSize = 12.sp, lineHeight = 13.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+/** Helium green, Photon purple, Xenon red, the colours the design uses. */
+internal val AiTierColors = mapOf(
+    AiTier.Helium to Color(0xFF34C77B),
+    AiTier.Photon to Color(0xFF9B6BF0),
+    AiTier.Xenon to Color(0xFFE05252),
+)
+
+@Composable
+private fun AiModelPill(label: String, tint: Color, on: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier.height(13.dp).clip(RoundedCornerShape(7.dp))
+        .background(if (on) tint.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.05f))
+        .padding(horizontal = 3.5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(3.dp).clip(CircleShape).background(if (on) tint else tint.copy(alpha = 0.4f)))
+        Text(label, Modifier.padding(start = 2.5.dp), color = if (on) tint else Am.OnDark.copy(alpha = 0.42f), fontSize = 7.sp, maxLines = 1)
+    }
+}
+
+/** One pill per model the tile can run: the one it uses now at full strength, the rest dimmed. */
+@Composable
+internal fun AiModelBadges(action: AiAction) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { AiModelChoice.load(context) }
+    val tiers = AiModelChoice.available(action)
+    val current = AiModelChoice.used(action)
+    Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.Center) {
+        if (tiers.isEmpty()) {
+            AiModelPill(stringResource(R.string.ai_model_bundled), Am.OnDark.copy(alpha = 0.5f), true)
+        } else for (tier in tiers) {
+            AiModelPill(stringResource(tier.title), AiTierColors.getValue(tier), tier == current, Modifier.padding(horizontal = 1.dp))
+        }
+    }
+}
+
+/** The header: AI, the current model in its colour, and a list to switch it. */
+@Composable
+internal fun AiModelHeader(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { AiModelChoice.load(context) }
+    val tier = AiModelChoice.chosen
+    var open by remember { mutableStateOf(false) }
+    val color = AiTierColors.getValue(tier)
+    Box(modifier) {
+        Row(Modifier.align(Alignment.Center).clip(RoundedCornerShape(16.dp)).background(Am.PanelInset)
+            .clickable { open = !open }.padding(horizontal = 11.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.ai), color = Am.OnDark, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.padding(start = 7.dp).size(6.dp).clip(CircleShape).background(color))
+            Text(stringResource(tier.title), Modifier.padding(start = 5.dp), color = color, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(if (open) "\u02C4" else "\u02C5", Modifier.padding(start = 6.dp), color = Am.OnDark.copy(alpha = 0.6f), fontSize = 12.sp)
+        }
+        if (open) {
+            val offset = with(LocalDensity.current) { 44.dp.roundToPx() }
+            Popup(alignment = Alignment.TopCenter, offset = IntOffset(0, offset), onDismissRequest = { open = false }) {
+                Column(Modifier.width(190.dp).clip(RoundedCornerShape(12.dp)).background(Am.Field)
+                    .border(1.dp, Am.PanelInset, RoundedCornerShape(12.dp)).padding(5.dp)) {
+                    for (option in AiTier.entries) {
+                        val on = option == tier
+                        val tint = AiTierColors.getValue(option)
+                        Row(Modifier.fillMaxWidth().heightIn(min = 38.dp).clip(RoundedCornerShape(8.dp))
+                            .background(if (on) tint.copy(alpha = 0.14f) else Color.Transparent)
+                            .clickable { AiModelChoice.choose(context, option); open = false }
+                            .padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(tint))
+                            Text(stringResource(option.title), Modifier.weight(1f).padding(start = 8.dp), color = if (on) tint else Am.OnDark, fontSize = 14.sp)
+                            Text(formatBytes(AiModelChoice.bytes(option)), color = Am.Caption, fontSize = 11.sp)
+                            if (on) Text("\u2713", Modifier.padding(start = 8.dp), color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }

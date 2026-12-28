@@ -629,6 +629,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
                 BasicTextField(query, { query = it }, Modifier.weight(1f).padding(8.dp).focusRequester(focus), singleLine = true,
                     textStyle = TextStyle(color = Am.OnDark, fontSize = 17.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content).withUiFont(), cursorBrush = SolidColor(Am.Accent))
             }
+            else if (category == "ai") AiModelHeader(Modifier.weight(1f))
             else Text(heading, Modifier.weight(1f), color = Am.OnDark, fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
             packMenuButton()
             if (audio) Spacer(Modifier.size(44.dp))
