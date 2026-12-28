@@ -3892,4 +3892,17 @@
     <string name="ai_pro_other">Other</string>
     <string name="ai_pro_version">Version %1$d</string>
     <string name="community_chat_button">Contact the developer</string>
+    <string name="ready_template_title">Başlık kartı</string>
+    <string name="ready_template_hook">Kanca</string>
+    <string name="ready_template_caption">Altyazı</string>
+    <string name="ready_template_end">Kapanış kartı</string>
+    <string name="ready_template_quote">Alıntı</string>
+    <string name="template_ready">Hazır</string>
+    <string name="beat_cut_on_beats">Her vuruşta kes</string>
+    <string name="beat_cut_count">%1$d parçaya kes</string>
+    <string name="menu_cut_silence">Sessiz aralıkları kaldır</string>
+    <string name="silence_cut_count">%1$d sessiz aralık kaldırıldı</string>
+    <string name="silence_cut_none">Sessiz aralık yok</string>
+    <string name="newproject_from_video">Videodan</string>
+    <string name="newproject_video_unreadable">Bu video okunamıyor</string>
 </resources>

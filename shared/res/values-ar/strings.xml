@@ -4100,4 +4100,17 @@
     <string name="ai_pro_other">الباقي</string>
     <string name="ai_pro_version">الإصدار %1$d</string>
     <string name="community_chat_button">تواصل مع المطوّر</string>
+    <string name="ready_template_title">بطاقة عنوان</string>
+    <string name="ready_template_hook">خطّاف</string>
+    <string name="ready_template_caption">تعليق</string>
+    <string name="ready_template_end">بطاقة نهاية</string>
+    <string name="ready_template_quote">اقتباس</string>
+    <string name="template_ready">جاهزة</string>
+    <string name="beat_cut_on_beats">اقصص على كل ضربة</string>
+    <string name="beat_cut_count">انقص إلى %1$d قطع</string>
+    <string name="menu_cut_silence">شيل السكتات</string>
+    <string name="silence_cut_count">انشالت %1$d سكتة</string>
+    <string name="silence_cut_none">ما في سكتات</string>
+    <string name="newproject_from_video">من فيديو</string>
+    <string name="newproject_video_unreadable">هذا الفيديو ما ينقرأ</string>
 </resources>

@@ -69,6 +69,7 @@ import app.absentmotion.editor.EditorState
 import app.absentmotion.editor.analyzeLayerBeats
 import app.absentmotion.editor.applyBeatMarkers
 import app.absentmotion.editor.beatFrame
+import app.absentmotion.editor.splitOnBeats
 import app.absentmotion.editor.clearClipBookmarks
 import app.absentmotion.editor.isClipBeat
 import app.absentmotion.model.Layer
@@ -865,6 +866,31 @@ internal fun BeatMarkerSheet(state: EditorState, layer: Layer, onClose: () -> Un
                     BeatTempoChip(stringResource(R.string.beat_shift), shift, autoGenerate, Modifier.weight(1f)) {
                         shift = !shift
                     }
+                }
+                Spacer(Modifier.height(10.dp))
+                val cutReady = beats.isNotEmpty()
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (cutReady) Am.Accent else Am.Field)
+                        .clickable(enabled = cutReady) {
+                            state.playing = false
+                            state.applyBeatMarkers(layer, beats.map { BeatHit(it, 1f) }, replaceInClip = true)
+                            val pieces = state.splitOnBeats(layer, beats)
+                            Toast.makeText(context, context.applicationContext.getString(R.string.beat_cut_count, pieces), Toast.LENGTH_SHORT).show()
+                            fade.close()
+                        },
+                    Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(R.string.beat_cut_on_beats),
+                        color = if (cutReady) Am.OnAccent else Am.OnDarkDim,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
                 }
             }
         }

@@ -3944,4 +3944,17 @@
     <string name="ai_pro_other">Other</string>
     <string name="ai_pro_version">Version %1$d</string>
     <string name="community_chat_button">Contact the developer</string>
+    <string name="ready_template_title">Title card</string>
+    <string name="ready_template_hook">Hook</string>
+    <string name="ready_template_caption">Caption</string>
+    <string name="ready_template_end">End card</string>
+    <string name="ready_template_quote">Quote</string>
+    <string name="template_ready">Ready-made</string>
+    <string name="beat_cut_on_beats">Cut on every beat</string>
+    <string name="beat_cut_count">Cut into %1$d pieces</string>
+    <string name="menu_cut_silence">Remove silent gaps</string>
+    <string name="silence_cut_count">Removed %1$d silent gaps</string>
+    <string name="silence_cut_none">No silent gaps found</string>
+    <string name="newproject_from_video">From video</string>
+    <string name="newproject_video_unreadable">This video cannot be read</string>
 </resources>

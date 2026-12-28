@@ -60,6 +60,8 @@ import app.absentmotion.library.PresetStore
 import app.absentmotion.model.Scene
 import app.absentmotion.library.SavedPreset
 import app.absentmotion.library.SavedTemplate
+import app.absentmotion.library.ReadyTemplate
+import app.absentmotion.library.ReadyTemplates
 import app.absentmotion.library.TemplateStore
 import app.absentmotion.ui.editor.LocalTablet
 import app.absentmotion.ui.editor.LocalWide
@@ -108,11 +110,14 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
         Row(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(if (wide) 8.dp else 12.dp)) {
             SubChip(stringResource(R.string.template_my_templates), sub == 0, wide) { sub = 0; menu = null }
             SubChip(stringResource(R.string.template_my_presets), sub == 1, wide) { sub = 1; menu = null }
+            SubChip(stringResource(R.string.template_ready), sub == 2, wide) { sub = 2; menu = null }
         }
         }
         Spacer(Modifier.height(13.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (sub == 0) {
+            if (sub == 2) {
+                ReadyGallery(wide, onProject)
+            } else if (sub == 0) {
                 if (savedTemplates.isEmpty()) EmptyText(stringResource(R.string.template_none))
                 else if (shownTemplates.isEmpty()) NoMatches(query, R.string.search_no_templates, Modifier.fillMaxWidth().padding(top = 120.dp), Am.Navy, 17.sp)
                 val templateCard: @Composable (SavedTemplate, Modifier) -> Unit = { t, itemModifier ->
@@ -343,4 +348,34 @@ private fun RenameDialog(title: String, onDone: (String) -> Unit, onDismiss: () 
         dismissButton = { DialogPill(stringResource(R.string.cancel), primary = false, onClick = onDismiss) },
         containerColor = Am.Card,
     )
+}
+
+@Composable
+private fun ReadyGallery(wide: Boolean, onProject: (Scene) -> Unit) {
+    val items = ReadyTemplates.all
+    val padding = PaddingValues(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 28.dp)
+    if (wide) LazyVerticalGrid(
+        GridCells.Adaptive(340.dp), Modifier.fillMaxSize(), contentPadding = padding,
+        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) { gridItems(items, key = { it.id }) { item -> ReadyCard(item) { onProject(item.scene) } } }
+    else LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+        items(items, key = { it.id }) { item -> ReadyCard(item, Modifier.padding(bottom = 12.dp)) { onProject(item.scene) } }
+    }
+}
+
+@Composable
+private fun ReadyCard(template: ReadyTemplate, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Am.Card)
+            .border(1.dp, Am.Navy, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(template.name), color = Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${template.scene.width} × ${template.scene.height}", color = Am.HomeDim, fontSize = 12.sp, maxLines = 1)
+    }
 }

@@ -1,5 +1,6 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.editor.cutSilence
 import app.absentmotion.editor.canPasteStyle
 import app.absentmotion.editor.pasteStyleOnChosen
 import app.absentmotion.model.withEdgeMotions
@@ -635,6 +636,19 @@ private fun DesktopTimelineMenu(view: TimelineView) {
                         onClick = { close { state.playing = false; state.midiMarkersOpen = true } })
                 }
                 if (!MultiSelect.active) DropdownMenuItem(colors = menuColors, text = { Text(stringResource(if (state.soloActive(id)) R.string.layer_solo_off else R.string.layer_solo), fontSize = 14.sp) }, onClick = { close { state.toggleSolo(id) } })
+                layer?.takeIf { !MultiSelect.active && (it.soundUri != null || it.mediaFill?.video == true) }?.let { sounding ->
+                    val menuContext = androidx.compose.ui.platform.LocalContext.current
+                    DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.menu_cut_silence), fontSize = 14.sp) }, onClick = {
+                        close {
+                            state.playing = false
+                            scope.launch {
+                                val gaps = runCatching { state.cutSilence(menuContext, sounding) }.getOrDefault(0)
+                                val text = if (gaps > 0) menuContext.getString(R.string.silence_cut_count, gaps) else menuContext.getString(R.string.silence_cut_none)
+                                app.absentmotion.platform.Toast.makeText(menuContext, text, app.absentmotion.platform.Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    })
+                }
             } else {
                 DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.timeline_add_bookmark), fontSize = 14.sp) }, onClick = { close { if (state.scene.bookmarks.none { state.scene.frameAt(it) == state.frame }) state.toggleBookmark() } })
                 DropdownMenuItem(colors = menuColors, text = { Text(stringResource(R.string.menu_remove_all_bookmarks), fontSize = 14.sp) }, enabled = state.scene.bookmarks.isNotEmpty(), onClick = { close { state.removeAllBookmarks() } })

@@ -901,6 +901,32 @@ internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44
         Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { picker.launch(arrayOf("image/*")) }.padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(stringResource(R.string.newproject_from_image), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+    val videoPicker = app.absentmotion.platform.rememberLauncherForActivityResult(app.absentmotion.platform.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val size = withContext(Dispatchers.IO) {
+                runCatching {
+                    val retriever = android.media.MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(context, uri)
+                        fun meta(key: Int) = retriever.extractMetadata(key)?.toIntOrNull() ?: 0
+                        val w = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                        val h = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                        val rotation = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+                        if (rotation == 90 || rotation == 270) h to w else w to h
+                    } finally {
+                        runCatching { retriever.release() }
+                    }
+                }.getOrNull()?.takeIf { it.first > 0 && it.second > 0 }
+            }
+            if (size == null) Toast.makeText(context, context.getString(R.string.newproject_video_unreadable), Toast.LENGTH_LONG).show()
+            else form.fromImage(uri, size.first, size.second)
+        }
+    }
+    Box(
+        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { videoPicker.launch(arrayOf("video/*")) }.padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(stringResource(R.string.newproject_from_video), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
     if (form.image != null && !form.element) Row(
         Modifier.height(height).clip(shape).background(if (form.addImage) Am.Navy else Am.Card).clickable { form.addImage = !form.addImage }.padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
