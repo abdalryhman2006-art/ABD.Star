@@ -1,0 +1,1 @@
+New Neon glass theme: the app name becomes a glass pill with a pink neon rim, a halo, an orbiting ring and a moving shine, with switches for the animation and for darker letters. The default look is unchanged.

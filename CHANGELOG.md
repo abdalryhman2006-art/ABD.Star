@@ -6,6 +6,16 @@ All notable changes to AbsentMotion are listed here, newest first. The format fo
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on
 2026-10-12.
 
+## [1.2.0]
+
+### Added
+- Neon glass theme, under Settings > Customization > Appearance, colour and font > Choose theme: the ABD.Star name in the top bar becomes a rounded glass pill with the pink star, a bright pink neon rim, a soft halo, a thin orbiting ring, a slow specular sweep and a few sparkles.
+- Neon animation switch, on by default: off keeps the same pill, still.
+- Darker text switch, off by default: darkens the pill's letters and lifts the glass behind them for a light wallpaper.
+
+### Changed
+- The default theme and every other theme keep the header they had; nothing else in the app changes.
+
 ## [1.1.0]
 
 ### Added
