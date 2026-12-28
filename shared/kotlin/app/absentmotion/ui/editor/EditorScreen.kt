@@ -153,7 +153,6 @@ internal fun EditorUpkeep(state: EditorState) {
         state.beatMarkersOpen = false
         state.beatLinkOpen = false
         state.reframeOpen = false
-        state.textMenu = if (state.selectedLayer?.kind == "text") state.selectedId else null
     }
     LaunchedEffect(state.panel, state.selectedId) {
         state.easingOpen = false
