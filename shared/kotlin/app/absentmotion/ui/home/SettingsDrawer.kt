@@ -337,10 +337,6 @@ internal fun EditorBehaviorRows(settings: AppSettings) {
         Divider(16.dp)
         SwitchRow(stringResource(R.string.settings_drag_past_edge), settings.dragPastEdge, enabled = true) { settings.dragPastEdge = it }
     }
-    if (DESK) {
-        Divider(16.dp)
-        SwitchRow(stringResource(R.string.settings_discord_status), settings.discordStatus, enabled = true) { settings.discordStatus = it }
-    }
 }
 
 @Composable
