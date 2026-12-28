@@ -1,37 +1,55 @@
 // Modified for ABD.Star on 2026-12-28: the header is ABD.Star with its star, and tapping it plays the approved star flourish.
+// Modified for ABD.Star on 2026-12-28: the Neon theme draws the name as a glass pill with a pink neon rim, a halo, an orbiting ring, a specular sweep and sparkles.
 package app.absentmotion.ui.home
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.absentmotion.library.AppSettings
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.Themes
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -46,8 +64,20 @@ private const val BLOOM_MS = 1000f
 private const val TOTAL_MS = 1800f
 private const val SPARKLES = 12
 
+private val NeonPink = Color(0xFFFF2D6E)
+private val NeonRimLight = Color(0xFFFFA6C4)
+private val NeonSilver = Color(0xFFF7F8FC)
+private val NeonInk = Color(0xFF2A0A16)
+private val NeonTwinkle = Color(0xFFFFE3EE)
+private val PillHeight = 38.dp
+
 @Composable
-internal fun HomeTitle() {
+internal fun HomeTitle(settings: AppSettings) {
+    if (settings.theme == Themes.NEON) NeonTitle(settings.neonMotion, settings.neonDarkText) else PlainTitle()
+}
+
+@Composable
+private fun PlainTitle() {
     val style = LocalTextStyle.current.merge(TextStyle(color = Am.Navy, fontSize = 22.sp, fontWeight = FontWeight.Medium))
     val at = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -106,6 +136,122 @@ internal fun HomeTitle() {
                 drawPath(starPath(center, radius), tint)
             }
         }
+    }
+}
+
+private class Phases(val sweep: Float, val orbit: Float, val twinkle: Float)
+
+@Composable
+private fun neonPhases(motion: Boolean): Phases {
+    if (!motion) return remember { Phases(sweep = 0.62f, orbit = 0f, twinkle = 0.5f) }
+    val transition = rememberInfiniteTransition(label = "neon")
+    val sweep by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(6200, easing = LinearEasing)), label = "sweep")
+    val orbit by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "orbit")
+    val twinkle by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "twinkle")
+    return Phases(sweep, orbit, twinkle)
+}
+
+@Composable
+private fun NeonTitle(motion: Boolean, darkText: Boolean) {
+    val phases = neonPhases(motion)
+    val style = LocalTextStyle.current.merge(
+        TextStyle(
+            color = if (darkText) NeonInk else NeonSilver,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.4.sp,
+            shadow = if (darkText) Shadow(Color(0x33FFFFFF), Offset(0f, 1f), 1f) else Shadow(Color(0x66000000), Offset(0f, 1f), 3f),
+        ),
+    )
+    Box(
+        Modifier
+            .height(PillHeight)
+            .drawBehind { neonPill(phases.sweep, phases.orbit, phases.twinkle, darkText) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("ABD", style = style)
+            Spacer(Modifier.width(9.dp))
+            Canvas(Modifier.size(18.dp)) {
+                val glow = size.minDimension * 0.95f
+                drawCircle(
+                    Brush.radialGradient(listOf(NeonPink.copy(alpha = 0.55f), NeonPink.copy(alpha = 0f)), center = center, radius = glow),
+                    radius = glow,
+                    center = center,
+                )
+                drawPath(starPath(center, size.minDimension * 0.52f), NeonPink)
+                drawPath(starPath(center, size.minDimension * 0.30f), Color(0xFFFFD3E2).copy(alpha = 0.75f))
+            }
+            Spacer(Modifier.width(9.dp))
+            Text("Star", style = style)
+        }
+    }
+}
+
+private fun DrawScope.neonPill(sweep: Float, orbit: Float, twinkle: Float, darkText: Boolean) {
+    val u = 1.dp.toPx()
+    val w = size.width
+    val h = size.height
+    val radius = h / 2f
+    val pill = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, w, h, CornerRadius(radius, radius))) }
+
+    for (i in 0..4) {
+        val spread = radius * (0.06f + 0.15f * i)
+        drawRoundRect(
+            color = NeonPink.copy(alpha = 0.11f - 0.021f * i),
+            topLeft = Offset(-spread, -spread),
+            size = Size(w + spread * 2f, h + spread * 2f),
+            cornerRadius = CornerRadius(radius + spread, radius + spread),
+            style = Stroke(width = radius * 0.34f),
+        )
+    }
+
+    val glass = if (darkText) listOf(Color(0xB8FFFFFF), Color(0x8CFFFFFF), Color(0xA8FFFFFF)) else listOf(Color(0x5EFFFFFF), Color(0x1FFFFFFF), Color(0x38FFFFFF))
+    drawPath(pill, Brush.verticalGradient(glass))
+    val inset = u * 1.3f
+    drawRoundRect(
+        Color(0x59FFFFFF), Offset(inset, inset), Size((w - inset * 2f).coerceAtLeast(0f), (h - inset * 2f).coerceAtLeast(0f)),
+        CornerRadius(radius, radius), style = Stroke(u * 0.9f),
+    )
+    drawRoundRect(NeonPink, Offset(0f, 0f), Size(w, h), CornerRadius(radius, radius), style = Stroke(u * 1.5f))
+    val inner = u * 1.9f
+    drawRoundRect(NeonRimLight.copy(alpha = 0.7f), Offset(inner, inner), Size((w - inner * 2f).coerceAtLeast(0f), (h - inner * 2f).coerceAtLeast(0f)), CornerRadius(radius, radius), style = Stroke(u * 0.7f))
+
+    clipPath(pill) {
+        val band = w * 0.42f
+        val x = -band + (w + band * 2f) * sweep
+        rotate(16f, pivot = Offset(w / 2f, h / 2f)) {
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, Color(0x73FFFFFF), Color.Transparent), startX = x, endX = x + band),
+                topLeft = Offset(x, -h),
+                size = Size(band, h * 3f),
+            )
+        }
+    }
+
+    val a = w * 0.54f
+    val b = h * 0.86f
+    rotate(-7f, pivot = Offset(w / 2f, h / 2f)) {
+        val segments = 84
+        for (i in 0 until segments) {
+            val t0 = (i / segments.toFloat() + orbit) * 2f * PI.toFloat()
+            val t1 = ((i + 1) / segments.toFloat() + orbit) * 2f * PI.toFloat()
+            val light = ((cos(t0 - 0.9f) + 1f) / 2f)
+            val alpha = 0.04f + 0.30f * light * light
+            drawLine(
+                Color.White.copy(alpha = alpha),
+                Offset(w / 2f + a * cos(t0), h / 2f + b * sin(t0)),
+                Offset(w / 2f + a * cos(t1), h / 2f + b * sin(t1)),
+                strokeWidth = u * 0.9f,
+            )
+        }
+    }
+
+    val sparks = listOf(0.13f to 0.30f, 0.24f to 0.72f, 0.61f to 0.26f, 0.83f to 0.68f, 0.44f to 0.18f, 0.70f to 0.82f)
+    sparks.forEachIndexed { i, (fx, fy) ->
+        val pulse = 0.42f + 0.58f * abs(sin(twinkle * PI.toFloat() + i * 0.85f))
+        val dot = h * 0.030f * (0.55f + 0.75f * pulse)
+        drawCircle(NeonTwinkle.copy(alpha = 0.8f * pulse), dot, Offset(w * fx, h * fy))
     }
 }
 

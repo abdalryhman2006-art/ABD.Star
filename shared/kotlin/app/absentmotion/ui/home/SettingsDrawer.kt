@@ -265,6 +265,13 @@ internal fun CustomizationAppearanceRows(settings: AppSettings) {
     AccentRow(settings)
     Divider(16.dp)
     FontRow(settings)
+    if (settings.theme == app.absentmotion.ui.theme.Themes.NEON) {
+        // Added for ABD.Star on 2026-12-28: the Neon theme's own rows, the motion switch and the darker text option.
+        Divider(16.dp)
+        SwitchRow(stringResource(R.string.settings_neon_motion), settings.neonMotion, enabled = true) { settings.neonMotion = it }
+        Divider(16.dp)
+        SwitchRow(stringResource(R.string.settings_neon_dark_text), settings.neonDarkText, enabled = true) { settings.neonDarkText = it }
+    }
 }
 
 @Composable

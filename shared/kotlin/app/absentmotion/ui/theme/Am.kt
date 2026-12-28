@@ -367,6 +367,56 @@ data class Palette(
             PressHome = Color(0x14FFFFFF),
         )
 
+        // Added for ABD.Star on 2026-12-28: the Neon theme, dark glass with the ABD.Star pink.
+        val Neon = Dark.copy(
+            TopBar = Color(0xFF0E1118),
+            PreviewBg = Color(0xFF0B0E14),
+            TimelineBg = Color(0xFF10141C),
+            Panel = Color(0xFF1A1F2B),
+            PanelInset = Color(0xFF202634),
+            Button = Color(0xFF232A39),
+            Field = Color(0xFF262E3E),
+            FieldHi = Color(0xFF2E3748),
+            Chosen = Color(0xFF38425A),
+            Well = Color(0xFF141922),
+            Deepest = Color(0xFF080A0F),
+            Line = Color(0xFF232A38),
+            MenuLine = Color(0xFF202634),
+            KeyDigit = Color(0xFF394356),
+            KeySymbol = Color(0xFF242C3A),
+            Scrim = Color(0xF2070910),
+            OnDark = Color(0xFFF3F5FA),
+            OnDarkDim = Color(0xFFA7AEBD),
+            Caption = Color(0xFFC1C8D5),
+            Faint = Color(0xFF858D9C),
+            Inactive = Color(0xFF5A6273),
+            Accent = Color(0xFFFF2D6E),
+            AccentLit = Color(0xFFFF6B99),
+            AccentGlow = Color(0xFFFFA8C4),
+            AccentDeep = Color(0xFF5C1B2E),
+            OnAccent = Color(0xFFFFFFFF),
+            HomeBg = Color(0xFF0A0D13),
+            Card = Color(0xFF161B24),
+            SheetBg = Color(0xFF11151D),
+            Navy = Color(0xFFEDF1F7),
+            HomeAccent = Color(0xFFFF2D6E),
+            OnNavy = Color(0xFF0A0D13),
+            OnNavyAccent = Color(0xFFFF9CBB),
+            NavyHi = Color(0xFFC9D0DC),
+            NavyLine = Color(0xFFAAB2C1),
+            HomeInk = Color(0xFFF2F4F8),
+            HomeMid = Color(0xFFB5BCC8),
+            HomeDim = Color(0xFF9AA2AF),
+            HomeFaint = Color(0xFF5D6472),
+            HomeLine = Color(0xFF232A36),
+            HomePanel = Color(0xFF141A24),
+            HomeDrawer = Color(0xFF0E131B),
+            SwitchOff = Color(0xFF4A5262),
+            Thumb = Color(0xFFEFF1F6),
+            MenuScrim = Color(0xCC0A0D13),
+            PressHome = Color(0x14FFFFFF),
+        )
+
         val Daylight = Palette(
             TopBar = Color(0xFFFFFFFF),
             PreviewBg = Color(0xFFDDE0E6),
@@ -485,7 +535,7 @@ data class Palette(
             PressHome = Color(0x12000000),
         )
 
-        val BuiltIn: List<Pair<String, Palette>> = listOf("AbsentMotion" to AbsentMotion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
+        val BuiltIn: List<Pair<String, Palette>> = listOf("AbsentMotion" to AbsentMotion, "Neon" to Neon, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
 
         val BuiltInDevices: Map<String, Map<String, Map<String, Color>>> = mapOf(
             "LightGreen" to mapOf("tablet" to mapOf("Panel" to Color(0xFF202332), "PanelInset" to Color(0xFF262A3C))),

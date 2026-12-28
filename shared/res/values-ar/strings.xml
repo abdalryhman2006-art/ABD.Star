@@ -406,6 +406,9 @@
     <string name="theme_system">الوضع الافتراضي للنظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
+    <string name="theme_neon">نيون زجاجي</string>
+    <string name="settings_neon_motion">حركة النيون</string>
+    <string name="settings_neon_dark_text">نص أغمق</string>
     <string name="theme_daylight">نهاري</string>
     <string name="theme_light_green">أخضر فاتح</string>
     <string name="theme_custom">مخصص</string>
