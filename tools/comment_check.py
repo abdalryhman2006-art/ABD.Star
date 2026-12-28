@@ -21,6 +21,7 @@ MODIFIED = {
     "shared/kotlin/app/absentmotion/ui/home/SettingsDrawer.kt",
     "shared/kotlin/app/absentmotion/ui/home/SettingsPage.kt",
     "shared/kotlin/app/absentmotion/ui/home/UpdateCheck.kt",
+    "tools/apk_check.py",
 }
 
 
