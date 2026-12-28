@@ -95,7 +95,7 @@ internal fun AiTierRows() {
 
 private fun value(entry: TierEntry, busy: Boolean, fraction: Float): String = when {
     busy -> "${(fraction * 100).toInt()}%"
-    entry.installed -> AppText.get(R.string.ai_pro_version, entry.version.toString())
+    entry.installed -> AppText.get(R.string.ai_pro_version, entry.version)
     else -> formatBytes(entry.bytes)
 }
 
