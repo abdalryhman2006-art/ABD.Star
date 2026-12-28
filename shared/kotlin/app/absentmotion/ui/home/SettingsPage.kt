@@ -1,3 +1,6 @@
+// Modified for ABD.Star on 2026-12-28: no upstream report or community links.
+// Modified for ABD.Star on 2026-12-28: drop the upstream report and community rows.
+// Modified for ABD.Star on 2026-12-28: show the ABD.Star name and drop the upstream community links.
 // Modified for ABD.Star on 2026-12-28: rebrand to ABD.Star and remove the upstream self-updater.
 package app.absentmotion.ui.home
 
@@ -325,12 +328,7 @@ private fun SectionRow(section: SettingsSection, onClick: () -> Unit) {
 
 @Composable
 private fun SupportCard(onCrashLogs: () -> Unit, onAbout: () -> Unit) {
-    val links = LocalUriHandler.current
-    val found = rememberReportLinks()
     val rows = listOf(
-        Triple("flag", R.string.settings_report_issue, Color(0xFFE5484D)) to { runCatching { links.openUri(found.form) }; Unit },
-        Triple("bulb", R.string.settings_suggest_feature, Color(0xFFE0A100)) to { runCatching { links.openUri(found.feature) }; Unit },
-        Triple("chat", R.string.join_discord, Color(0xFF5865F2)) to { runCatching { links.openUri(found.discord) }; Unit },
         Triple("alert", R.string.crash_logs, Color(0xFF8A8F98)) to onCrashLogs,
     )
     SettingsBubble {

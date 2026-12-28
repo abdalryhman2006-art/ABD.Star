@@ -1,3 +1,4 @@
+// Modified for ABD.Star on 2026-12-28: no upstream report or community links.
 package app.absentmotion.ui.home
 
 import app.absentmotion.ui.editor.panels.textScale
@@ -419,23 +420,6 @@ private fun ToolCard(
 
 @Composable
 private fun ToolsFooter() {
-    val links = LocalUriHandler.current
-    val found = rememberReportLinks()
-    val github = stringResource(R.string.tools_github)
-    val form = stringResource(R.string.tools_form)
-    val discord = "Discord"
-    val message = stringResource(R.string.tools_suggestions, github, form, discord)
-    val style = TextLinkStyles(style = SpanStyle(color = Am.Navy, textDecoration = TextDecoration.Underline))
-    val text = buildAnnotatedString {
-        append(message)
-        listOf(github to "$HOME_PAGE/issues/new/choose", form to found.feature, discord to found.discord).forEach { (label, url) ->
-            val start = message.indexOf(label)
-            if (start >= 0) addLink(LinkAnnotation.Clickable(url, style) { runCatching { links.openUri(url) } }, start, start + label.length)
-        }
-    }
-    Text(stringResource(R.string.tools_more), color = Am.HomeDim, fontSize = 13.sp, lineHeight = 18.sp)
-    Spacer(Modifier.height(6.dp))
-    Text(text, color = Am.HomeDim, fontSize = 13.sp, lineHeight = 18.sp)
 }
 
 @Composable

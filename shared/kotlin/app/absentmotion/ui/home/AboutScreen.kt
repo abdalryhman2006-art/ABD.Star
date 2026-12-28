@@ -1,3 +1,4 @@
+// Modified for ABD.Star on 2026-12-28: show the ABD.Star name and drop the upstream community links.
 // Modified for ABD.Star on 2026-12-28: rebrand to ABD.Star and remove the upstream self-updater.
 package app.absentmotion.ui.home
 
@@ -128,8 +129,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
                 Body(it)
             }
             Spacer(Modifier.height(20.dp))
-            DiscordButton()
-            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.fillMaxWidth().height(44.dp).clip(RowShape).background(Am.Card).clickable(onClick = onLicences).padding(start = 15.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -137,16 +136,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
                 Text(stringResource(R.string.open_source_licences), Modifier.weight(1f), color = Am.HomeInk, fontSize = 14.sp)
                 Icon(HomeIcons.ChevronRight, null, Modifier.size(24.dp), tint = Am.HomeMid)
             }
-            Spacer(Modifier.height(24.dp))
-            Link(stringResource(R.string.project_home_page), HOME_PAGE)
-            Spacer(Modifier.height(16.dp))
-            Link(stringResource(R.string.about_website), WEBSITE)
-            Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                BrandButton("TikTok", HomeIcons.TikTok, androidx.compose.ui.graphics.Color.Black, TIKTOK, Modifier.weight(1f))
-                BrandButton("YouTube", HomeIcons.YouTube, YouTubeRed, YOUTUBE, Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(24.dp))
         }
         }
     }
@@ -154,26 +143,6 @@ internal fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: 
 
 private val RowShape = RoundedCornerShape(7.dp)
 
-private val DiscordBlue = androidx.compose.ui.graphics.Color(0xFF5865F2)
-private val YouTubeRed = androidx.compose.ui.graphics.Color(0xFFE60000)
-
-@Composable
-internal fun DiscordButton(modifier: Modifier = Modifier) =
-    BrandButton(stringResource(R.string.join_discord), HomeIcons.Discord, DiscordBlue, rememberReportLinks().discord, modifier.fillMaxWidth())
-
-@Composable
-private fun BrandButton(label: String, icon: ImageVector, color: androidx.compose.ui.graphics.Color, url: String, modifier: Modifier) {
-    val links = LocalUriHandler.current
-    Row(
-        modifier.height(52.dp).clip(RoundedCornerShape(12.dp)).background(color)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button) { runCatching { links.openUri(url) } }.padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        Icon(icon, null, Modifier.size(26.dp), tint = androidx.compose.ui.graphics.Color.White)
-        Spacer(Modifier.size(10.dp))
-        Text(label, color = androidx.compose.ui.graphics.Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
 
 @Composable
 private fun Link(label: String, url: String) {
