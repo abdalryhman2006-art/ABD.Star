@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 
 internal object HomeIcons {
     val Menu = icon("Menu", stroke = "M3.2 6.5L20.8 6.5M3.2 12L20.8 12M3.2 17.5L20.8 17.5", width = 1.8f)
+    val Chat = icon("Chat", stroke = "M20.6 11.6A8.1 8.1 0 0 1 12.4 19.6A8.6 8.6 0 0 1 8.7 18.8L3.6 20.4L5.3 15.6A8 8 0 0 1 4.4 11.6A8.1 8.1 0 0 1 12.4 3.6A8.1 8.1 0 0 1 20.6 11.6Z", width = 1.7f)
     val ChevronUp = icon("ChevronUp", stroke = "M5.1 15.45L12 8.55L18.9 15.45", width = 1.8f)
     val ChevronDown = icon("ChevronDown", stroke = "M5.1 8.55L12 15.45L18.9 8.55", width = 1.8f)
     val ChevronRight = icon("ChevronRight", stroke = "M9 18L15 12L9 6", mirror = true)

@@ -501,31 +501,6 @@ private fun CommunityShareCard(modifier: Modifier) {
     }
 }
 
-internal const val ABD_CHAT_PACKAGE = "com.onrender.abdchat_backend.twa"
-internal const val ABD_CHAT_SITE = "https://abdchat-backend.onrender.com/"
-
-internal fun openAbdChat(context: android.content.Context, openSite: () -> Unit) {
-    if (!app.absentmotion.platform.PlatformFeatures.desktop) {
-        val intent = runCatching { context.packageManager.getLaunchIntentForPackage(ABD_CHAT_PACKAGE) }.getOrNull()
-        if (intent != null && runCatching { context.startActivity(intent) }.isSuccess) return
-    }
-    openSite()
-}
-
-@Composable
-private fun CommunityChatCard(modifier: Modifier) {
-    val links = LocalUriHandler.current
-    val context = LocalContext.current
-    Row(
-        modifier.clip(RoundedCornerShape(12.dp)).background(Am.Card)
-            .clickable { openAbdChat(context) { runCatching { links.openUri(ABD_CHAT_SITE) } } }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.community_chat_button), Modifier.weight(1f), color = Am.Navy, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
 internal const val SHARE_CARD_HIDDEN = "communityShareHidden"
 
 @Composable
@@ -593,8 +568,6 @@ fun CommunityTab(modifier: Modifier, engine: (() -> EngineThread)? = null, onThe
     val header: @Composable (List<CommunityItem>, Boolean) -> Unit = { items, sortable ->
         Spacer(Modifier.height(if (isDesktop) 16.dp else 8.dp))
         CommunityShareCard(Modifier.padding(horizontal = pad).fillMaxWidth())
-        Spacer(Modifier.height(8.dp))
-        CommunityChatCard(Modifier.padding(horizontal = pad).fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         CommunityBrowseControls(browse, items, Modifier.padding(horizontal = pad).fillMaxWidth(), sortable)
         Spacer(Modifier.height(8.dp))
