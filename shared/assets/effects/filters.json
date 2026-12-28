@@ -1,11 +1,12 @@
 {
  "format": "abdstar-filters",
- "version": 1,
+ "version": 2,
  "items": [
   {
    "id": "filter.cinematic",
    "name": "Cinematic",
    "name_ar": "سينمائي",
+   "family_ar": "سينمائي",
    "effect": "splittone",
    "slug": "cinematic",
    "thumb": "thumb/splittone.cinematic.webp",
@@ -14,12 +15,22 @@
     "shadowAmount": "0.45",
     "highlightHue": "35",
     "highlightAmount": "0.35"
+   },
+   "strength": {
+    "params": [
+     "shadowAmount",
+     "highlightAmount"
+    ],
+    "default": 0.85,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.cinematic-warm",
    "name": "Cinematic Warm",
    "name_ar": "سينمائي دافئ",
+   "family_ar": "سينمائي",
    "effect": "splittone",
    "slug": "cinematic-warm",
    "thumb": "thumb/splittone.cinematic-warm.webp",
@@ -28,12 +39,22 @@
     "shadowAmount": "0.35",
     "highlightHue": "30",
     "highlightAmount": "0.5"
+   },
+   "strength": {
+    "params": [
+     "shadowAmount",
+     "highlightAmount"
+    ],
+    "default": 0.85,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.cinematic-cool",
    "name": "Cinematic Cool",
    "name_ar": "سينمائي بارد",
+   "family_ar": "سينمائي",
    "effect": "splittone",
    "slug": "cinematic-cool",
    "thumb": "thumb/splittone.cinematic-cool.webp",
@@ -42,196 +63,46 @@
     "shadowAmount": "0.5",
     "highlightHue": "200",
     "highlightAmount": "0.25"
+   },
+   "strength": {
+    "params": [
+     "shadowAmount",
+     "highlightAmount"
+    ],
+    "default": 0.85,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
-   "id": "filter.noir",
-   "name": "Noir",
-   "name_ar": "نوار",
-   "effect": "duotone",
-   "slug": "noir",
-   "thumb": "thumb/duotone.noir.webp",
+   "id": "filter.sunset",
+   "name": "Sunset",
+   "name_ar": "غروب",
+   "family_ar": "سينمائي",
+   "effect": "splittone",
+   "slug": "sunset",
+   "thumb": "thumb/splittone.sunset.webp",
    "params": {
-    "color1": "#ff000000",
-    "color2": "#ffffffff",
-    "contrast": "1.25",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.mono-hard",
-   "name": "Hard Mono",
-   "name_ar": "أبيض وأسود حاد",
-   "effect": "duotone",
-   "slug": "mono-hard",
-   "thumb": "thumb/duotone.mono-hard.webp",
-   "params": {
-    "color1": "#ff000000",
-    "color2": "#ffffffff",
-    "contrast": "1.8",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.graphite",
-   "name": "Graphite",
-   "name_ar": "رصاصي",
-   "effect": "duotone",
-   "slug": "graphite",
-   "thumb": "thumb/duotone.graphite.webp",
-   "params": {
-    "color1": "#ff1a1a1a",
-    "color2": "#ffd8d8d8",
-    "contrast": "1.1",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.ink",
-   "name": "Ink",
-   "name_ar": "حبر",
-   "effect": "duotone",
-   "slug": "ink",
-   "thumb": "thumb/duotone.ink.webp",
-   "params": {
-    "color1": "#ff0a1020",
-    "color2": "#fff0f0e8",
-    "contrast": "1.3",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.duo-blue",
-   "name": "Blue Duotone",
-   "name_ar": "ثنائي أزرق",
-   "effect": "duotone",
-   "slug": "duo-blue",
-   "thumb": "thumb/duotone.duo-blue.webp",
-   "params": {
-    "color1": "#ff041020",
-    "color2": "#ff7ad0ff",
-    "contrast": "1.15",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.duo-amber",
-   "name": "Amber Duotone",
-   "name_ar": "ثنائي برتقالي",
-   "effect": "duotone",
-   "slug": "duo-amber",
-   "thumb": "thumb/duotone.duo-amber.webp",
-   "params": {
-    "color1": "#ff1a0800",
-    "color2": "#ffffb060",
-    "contrast": "1.15",
-    "amount": "1"
-   }
-  },
-  {
-   "id": "filter.sepia",
-   "name": "Sepia",
-   "name_ar": "سيبيا",
-   "effect": "sepia",
-   "slug": "sepia",
-   "thumb": "thumb/sepia.sepia.webp",
-   "params": {
-    "amount": "0.85"
-   }
-  },
-  {
-   "id": "filter.old-film",
-   "name": "Old Film",
-   "name_ar": "فيلم قديم",
-   "effect": "sepia",
-   "slug": "old-film",
-   "thumb": "thumb/sepia.old-film.webp",
-   "params": {
-    "amount": "0.6"
-   }
-  },
-  {
-   "id": "filter.faded",
-   "name": "Faded",
-   "name_ar": "باهت",
-   "effect": "levels",
-   "slug": "faded",
-   "thumb": "thumb/levels.faded.webp",
-   "params": {
-    "inBlack": "0.12",
-    "inWhite": "0.82",
-    "gamma": "1.1",
-    "outBlack": "0.06",
-    "outWhite": "0.94"
-   }
-  },
-  {
-   "id": "filter.film-16",
-   "name": "16mm Film",
-   "name_ar": "فيلم 16مم",
-   "effect": "levels",
-   "slug": "film-16",
-   "thumb": "thumb/levels.film-16.webp",
-   "params": {
-    "inBlack": "0.14",
-    "inWhite": "0.86",
-    "gamma": "1.15",
-    "outBlack": "0.05",
-    "outWhite": "0.95"
-   }
-  },
-  {
-   "id": "filter.lift-shadows",
-   "name": "Lift Shadows",
-   "name_ar": "تفتيح الظلال",
-   "effect": "highlightshadow",
-   "slug": "lift-shadows",
-   "thumb": "thumb/highlightshadow.lift-shadows.webp",
-   "params": {
-    "shadows": "1.45",
-    "highlights": "0.95"
-   }
-  },
-  {
-   "id": "filter.deep-blacks",
-   "name": "Deep Blacks",
-   "name_ar": "تعميق الأسود",
-   "effect": "highlightshadow",
-   "slug": "deep-blacks",
-   "thumb": "thumb/highlightshadow.deep-blacks.webp",
-   "params": {
-    "shadows": "0.75",
-    "highlights": "1.15"
-   }
-  },
-  {
-   "id": "filter.warm",
-   "name": "Warm",
-   "name_ar": "دافئ",
-   "effect": "temperature",
-   "slug": "warm",
-   "thumb": "thumb/temperature.warm.webp",
-   "params": {
-    "kelvin": "4200",
-    "strength": "0.8"
-   }
-  },
-  {
-   "id": "filter.cool",
-   "name": "Cool",
-   "name_ar": "بارد",
-   "effect": "temperature",
-   "slug": "cool",
-   "thumb": "thumb/temperature.cool.webp",
-   "params": {
-    "kelvin": "8500",
-    "strength": "0.8"
+    "shadowHue": "265",
+    "shadowAmount": "0.35",
+    "highlightHue": "20",
+    "highlightAmount": "0.5"
+   },
+   "strength": {
+    "params": [
+     "shadowAmount",
+     "highlightAmount"
+    ],
+    "default": 0.85,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.gold",
    "name": "Gold",
    "name_ar": "ذهبي",
+   "family_ar": "درجات",
    "effect": "colorbalance",
    "slug": "gold",
    "thumb": "thumb/colorbalance.gold.webp",
@@ -241,71 +112,45 @@
     "highlights": "#ffffe6b0",
     "amount": "0.55",
     "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
-   "id": "filter.turquoise",
-   "name": "Turquoise",
-   "name_ar": "تركوازي",
+   "id": "filter.copper",
+   "name": "Copper",
+   "name_ar": "نحاسي",
+   "family_ar": "درجات",
    "effect": "colorbalance",
-   "slug": "turquoise",
-   "thumb": "thumb/colorbalance.turquoise.webp",
+   "slug": "copper",
+   "thumb": "thumb/colorbalance.copper.webp",
    "params": {
-    "shadows": "#ff10505a",
-    "midtones": "#ff4a8f96",
-    "highlights": "#ffd8f2f0",
+    "shadows": "#ff4a1a08",
+    "midtones": "#ffb05a2a",
+    "highlights": "#ffffd0a0",
     "amount": "0.5",
     "preserve": "true"
-   }
-  },
-  {
-   "id": "filter.desert",
-   "name": "Desert",
-   "name_ar": "صحراوي",
-   "effect": "colorbalance",
-   "slug": "desert",
-   "thumb": "thumb/colorbalance.desert.webp",
-   "params": {
-    "shadows": "#ff5a3a1a",
-    "midtones": "#ffc08a4a",
-    "highlights": "#ffffe0a8",
-    "amount": "0.5",
-    "preserve": "true"
-   }
-  },
-  {
-   "id": "filter.olive",
-   "name": "Olive",
-   "name_ar": "زيتوني",
-   "effect": "colorbalance",
-   "slug": "olive",
-   "thumb": "thumb/colorbalance.olive.webp",
-   "params": {
-    "shadows": "#ff2a3a1a",
-    "midtones": "#ff6a7a3a",
-    "highlights": "#ffe0e8b0",
-    "amount": "0.45",
-    "preserve": "true"
-   }
-  },
-  {
-   "id": "filter.sunset",
-   "name": "Sunset",
-   "name_ar": "غروب",
-   "effect": "splittone",
-   "slug": "sunset",
-   "thumb": "thumb/splittone.sunset.webp",
-   "params": {
-    "shadowHue": "265",
-    "shadowAmount": "0.35",
-    "highlightHue": "20",
-    "highlightAmount": "0.5"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.fire",
    "name": "Fire",
    "name_ar": "حريقي",
+   "family_ar": "درجات",
    "effect": "colorbalance",
    "slug": "fire",
    "thumb": "thumb/colorbalance.fire.webp",
@@ -315,12 +160,69 @@
     "highlights": "#ffffb060",
     "amount": "0.6",
     "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.desert",
+   "name": "Desert",
+   "name_ar": "صحراوي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "desert",
+   "thumb": "thumb/colorbalance.desert.webp",
+   "params": {
+    "shadows": "#ff5a3a1a",
+    "midtones": "#ffc08a4a",
+    "highlights": "#ffffe0a8",
+    "amount": "0.5",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.olive",
+   "name": "Olive",
+   "name_ar": "زيتوني",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "olive",
+   "thumb": "thumb/colorbalance.olive.webp",
+   "params": {
+    "shadows": "#ff2a3a1a",
+    "midtones": "#ff6a7a3a",
+    "highlights": "#ffe0e8b0",
+    "amount": "0.45",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.emerald",
    "name": "Emerald",
    "name_ar": "زمردي",
+   "family_ar": "درجات",
    "effect": "colorbalance",
    "slug": "emerald",
    "thumb": "thumb/colorbalance.emerald.webp",
@@ -330,12 +232,117 @@
     "highlights": "#ffb0ffe0",
     "amount": "0.45",
     "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.green",
+   "name": "Cinematic Green",
+   "name_ar": "أخضر سينمائي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "green",
+   "thumb": "thumb/colorbalance.green.webp",
+   "params": {
+    "shadows": "#ff0a2a10",
+    "midtones": "#ff2a6a2a",
+    "highlights": "#ffc0ffc0",
+    "amount": "0.45",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.turquoise",
+   "name": "Turquoise",
+   "name_ar": "تركوازي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "turquoise",
+   "thumb": "thumb/colorbalance.turquoise.webp",
+   "params": {
+    "shadows": "#ff10505a",
+    "midtones": "#ff4a8f96",
+    "highlights": "#ffd8f2f0",
+    "amount": "0.5",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.steel",
+   "name": "Steel Blue",
+   "name_ar": "أزرق فولاذي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "steel",
+   "thumb": "thumb/colorbalance.steel.webp",
+   "params": {
+    "shadows": "#ff10202a",
+    "midtones": "#ff3a5a6a",
+    "highlights": "#ffc0d8e0",
+    "amount": "0.5",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.night-blue",
+   "name": "Night Blue",
+   "name_ar": "أزرق ليلي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "night-blue",
+   "thumb": "thumb/colorbalance.night-blue.webp",
+   "params": {
+    "shadows": "#ff040a1a",
+    "midtones": "#ff1a3a6a",
+    "highlights": "#ffb0c8e8",
+    "amount": "0.5",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.violet",
    "name": "Violet",
    "name_ar": "أرجواني",
+   "family_ar": "درجات",
    "effect": "colorbalance",
    "slug": "violet",
    "thumb": "thumb/colorbalance.violet.webp",
@@ -345,42 +352,21 @@
     "highlights": "#ffe0b0ff",
     "amount": "0.5",
     "preserve": "true"
-   }
-  },
-  {
-   "id": "filter.steel-blue",
-   "name": "Steel Blue",
-   "name_ar": "أزرق فولاذي",
-   "effect": "colorbalance",
-   "slug": "steel-blue",
-   "thumb": "thumb/colorbalance.steel-blue.webp",
-   "params": {
-    "shadows": "#ff10202a",
-    "midtones": "#ff3a5a6a",
-    "highlights": "#ffc0d8e0",
-    "amount": "0.5",
-    "preserve": "true"
-   }
-  },
-  {
-   "id": "filter.green-screen",
-   "name": "Cinematic Green",
-   "name_ar": "أخضر سينمائي",
-   "effect": "colorbalance",
-   "slug": "green-screen",
-   "thumb": "thumb/colorbalance.green-screen.webp",
-   "params": {
-    "shadows": "#ff0a2a10",
-    "midtones": "#ff2a6a2a",
-    "highlights": "#ffc0ffc0",
-    "amount": "0.45",
-    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.violet-night",
    "name": "Violet Night",
    "name_ar": "بنفسجي ليلي",
+   "family_ar": "درجات",
    "effect": "colorbalance",
    "slug": "violet-night",
    "thumb": "thumb/colorbalance.violet-night.webp",
@@ -390,27 +376,622 @@
     "highlights": "#ffd0b0ff",
     "amount": "0.45",
     "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
-   "id": "filter.rose-dream",
+   "id": "filter.rose",
    "name": "Rose Dream",
    "name_ar": "وردي حالم",
+   "family_ar": "درجات",
    "effect": "colorbalance",
-   "slug": "rose-dream",
-   "thumb": "thumb/colorbalance.rose-dream.webp",
+   "slug": "rose",
+   "thumb": "thumb/colorbalance.rose.webp",
    "params": {
     "shadows": "#ff3a1020",
     "midtones": "#ffa05070",
     "highlights": "#ffffd0e0",
     "amount": "0.4",
     "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.crimson",
+   "name": "Crimson",
+   "name_ar": "قرمزي",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "crimson",
+   "thumb": "thumb/colorbalance.crimson.webp",
+   "params": {
+    "shadows": "#ff2a0008",
+    "midtones": "#ff8a1a2a",
+    "highlights": "#ffffb0b8",
+    "amount": "0.5",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.cool-grey",
+   "name": "Cool Grey",
+   "name_ar": "رمادي بارد",
+   "family_ar": "درجات",
+   "effect": "colorbalance",
+   "slug": "cool-grey",
+   "thumb": "thumb/colorbalance.cool-grey.webp",
+   "params": {
+    "shadows": "#ff101418",
+    "midtones": "#ff4a5560",
+    "highlights": "#ffd0d8e0",
+    "amount": "0.45",
+    "preserve": "true"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 0.8,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.noir",
+   "name": "Noir",
+   "name_ar": "نوار",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "noir",
+   "thumb": "thumb/duotone.noir.webp",
+   "params": {
+    "color1": "#ff000000",
+    "color2": "#ffffffff",
+    "contrast": "1.25",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.mono-hard",
+   "name": "Hard Mono",
+   "name_ar": "أبيض وأسود حاد",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "mono-hard",
+   "thumb": "thumb/duotone.mono-hard.webp",
+   "params": {
+    "color1": "#ff000000",
+    "color2": "#ffffffff",
+    "contrast": "1.8",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.graphite",
+   "name": "Graphite",
+   "name_ar": "رصاصي",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "graphite",
+   "thumb": "thumb/duotone.graphite.webp",
+   "params": {
+    "color1": "#ff1a1a1a",
+    "color2": "#ffd8d8d8",
+    "contrast": "1.1",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.ink",
+   "name": "Ink",
+   "name_ar": "حبر",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "ink",
+   "thumb": "thumb/duotone.ink.webp",
+   "params": {
+    "color1": "#ff0a1020",
+    "color2": "#fff0f0e8",
+    "contrast": "1.3",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.duo-blue",
+   "name": "Blue Duotone",
+   "name_ar": "ثنائي أزرق",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "duo-blue",
+   "thumb": "thumb/duotone.duo-blue.webp",
+   "params": {
+    "color1": "#ff041020",
+    "color2": "#ff7ad0ff",
+    "contrast": "1.15",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.duo-amber",
+   "name": "Amber Duotone",
+   "name_ar": "ثنائي برتقالي",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "duo-amber",
+   "thumb": "thumb/duotone.duo-amber.webp",
+   "params": {
+    "color1": "#ff1a0800",
+    "color2": "#ffffb060",
+    "contrast": "1.15",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.duo-green",
+   "name": "Green Duotone",
+   "name_ar": "ثنائي أخضر",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "duo-green",
+   "thumb": "thumb/duotone.duo-green.webp",
+   "params": {
+    "color1": "#ff041a0a",
+    "color2": "#ff90ffb0",
+    "contrast": "1.15",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.duo-rose",
+   "name": "Rose Duotone",
+   "name_ar": "ثنائي وردي",
+   "family_ar": "ثنائي اللون",
+   "effect": "duotone",
+   "slug": "duo-rose",
+   "thumb": "thumb/duotone.duo-rose.webp",
+   "params": {
+    "color1": "#ff1a0410",
+    "color2": "#ffffa0c0",
+    "contrast": "1.15",
+    "amount": "1"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-red",
+   "name": "Red Wash",
+   "name_ar": "صبغة حمراء",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-red",
+   "thumb": "thumb/colorize.wash-red.webp",
+   "params": {
+    "hue": "0",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-orange",
+   "name": "Orange Wash",
+   "name_ar": "صبغة برتقالية",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-orange",
+   "thumb": "thumb/colorize.wash-orange.webp",
+   "params": {
+    "hue": "30",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-green",
+   "name": "Green Wash",
+   "name_ar": "صبغة خضراء",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-green",
+   "thumb": "thumb/colorize.wash-green.webp",
+   "params": {
+    "hue": "120",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-cyan",
+   "name": "Cyan Wash",
+   "name_ar": "صبغة سماوية",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-cyan",
+   "thumb": "thumb/colorize.wash-cyan.webp",
+   "params": {
+    "hue": "190",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-blue",
+   "name": "Blue Wash",
+   "name_ar": "صبغة زرقاء",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-blue",
+   "thumb": "thumb/colorize.wash-blue.webp",
+   "params": {
+    "hue": "220",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.wash-violet",
+   "name": "Violet Wash",
+   "name_ar": "صبغة بنفسجية",
+   "family_ar": "صبغة",
+   "effect": "colorize",
+   "slug": "wash-violet",
+   "thumb": "thumb/colorize.wash-violet.webp",
+   "params": {
+    "hue": "280",
+    "amount": "0.45"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.warm",
+   "name": "Warm",
+   "name_ar": "دافئ",
+   "family_ar": "حرارة",
+   "effect": "temperature",
+   "slug": "warm",
+   "thumb": "thumb/temperature.warm.webp",
+   "params": {
+    "kelvin": "4200",
+    "strength": "0.6"
+   },
+   "strength": {
+    "params": [
+     "strength"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.warm-max",
+   "name": "Warm Max",
+   "name_ar": "دافئ جداً",
+   "family_ar": "حرارة",
+   "effect": "temperature",
+   "slug": "warm-max",
+   "thumb": "thumb/temperature.warm-max.webp",
+   "params": {
+    "kelvin": "3200",
+    "strength": "0.8"
+   },
+   "strength": {
+    "params": [
+     "strength"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.cool",
+   "name": "Cool",
+   "name_ar": "بارد",
+   "family_ar": "حرارة",
+   "effect": "temperature",
+   "slug": "cool",
+   "thumb": "thumb/temperature.cool.webp",
+   "params": {
+    "kelvin": "8500",
+    "strength": "0.6"
+   },
+   "strength": {
+    "params": [
+     "strength"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.cool-max",
+   "name": "Cool Max",
+   "name_ar": "بارد جداً",
+   "family_ar": "حرارة",
+   "effect": "temperature",
+   "slug": "cool-max",
+   "thumb": "thumb/temperature.cool-max.webp",
+   "params": {
+    "kelvin": "10500",
+    "strength": "0.8"
+   },
+   "strength": {
+    "params": [
+     "strength"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.sepia",
+   "name": "Sepia",
+   "name_ar": "سيبيا",
+   "family_ar": "أفلام",
+   "effect": "sepia",
+   "slug": "sepia",
+   "thumb": "thumb/sepia.sepia.webp",
+   "params": {
+    "amount": "0.85"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.old-film",
+   "name": "Old Film",
+   "name_ar": "فيلم قديم",
+   "family_ar": "أفلام",
+   "effect": "sepia",
+   "slug": "old-film",
+   "thumb": "thumb/sepia.old-film.webp",
+   "params": {
+    "amount": "0.6"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.warm-tones",
+   "name": "Warm Tones",
+   "name_ar": "درجات دافئة",
+   "family_ar": "أفلام",
+   "effect": "tint",
+   "slug": "warm-tones",
+   "thumb": "thumb/tint.warm-tones.webp",
+   "params": {
+    "amount": "0.35",
+    "shadowColor": "#ff2a2010",
+    "highlightColor": "#fffff0d0"
+   },
+   "strength": {
+    "params": [
+     "amount"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.warm-map",
+   "name": "Warm Map",
+   "name_ar": "خريطة دافئة",
+   "family_ar": "أفلام",
+   "effect": "gradientmap",
+   "slug": "warm-map",
+   "thumb": "thumb/gradientmap.warm-map.webp",
+   "params": {
+    "color1": "#ff2a0a20",
+    "color2": "#ffc04a30",
+    "color3": "#ffffd080",
+    "saturation": "0.9",
+    "opacity": "0.85"
+   },
+   "strength": {
+    "params": [
+     "opacity"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.cool-map",
+   "name": "Cool Map",
+   "name_ar": "خريطة باردة",
+   "family_ar": "أفلام",
+   "effect": "gradientmap",
+   "slug": "cool-map",
+   "thumb": "thumb/gradientmap.cool-map.webp",
+   "params": {
+    "color1": "#ff04101a",
+    "color2": "#ff2a6a8a",
+    "color3": "#ffc0f0ff",
+    "saturation": "0.9",
+    "opacity": "0.85"
+   },
+   "strength": {
+    "params": [
+     "opacity"
+    ],
+    "default": 1.0,
+    "min": 0.0,
+    "max": 1.0
+   }
+  },
+  {
+   "id": "filter.dreamy",
+   "name": "Dreamy",
+   "name_ar": "حالم",
+   "family_ar": "درجات",
+   "effect": "colorwheels",
+   "slug": "dreamy",
+   "thumb": "thumb/colorwheels.dreamy.webp",
+   "params": {
+    "liftHue": "220",
+    "liftAmount": "0.25",
+    "liftLevel": "0.06",
+    "gainHue": "40",
+    "gainAmount": "0.15"
+   },
+   "strength": {
+    "params": [
+     "liftAmount",
+     "gainAmount"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
    }
   },
   {
    "id": "filter.blue-night",
    "name": "Blue Night",
    "name_ar": "ليلي أزرق",
+   "family_ar": "درجات",
    "effect": "colorwheels",
    "slug": "blue-night",
    "thumb": "thumb/colorwheels.blue-night.webp",
@@ -421,143 +1002,15 @@
     "gainHue": "215",
     "gainAmount": "0.3",
     "gainLevel": "-0.05"
-   }
-  },
-  {
-   "id": "filter.dreamy",
-   "name": "Dreamy",
-   "name_ar": "حالم",
-   "effect": "colorwheels",
-   "slug": "dreamy",
-   "thumb": "thumb/colorwheels.dreamy.webp",
-   "params": {
-    "liftHue": "220",
-    "liftAmount": "0.25",
-    "liftLevel": "0.06",
-    "gainHue": "40",
-    "gainAmount": "0.15"
-   }
-  },
-  {
-   "id": "filter.charcoal",
-   "name": "Charcoal",
-   "name_ar": "فحمي",
-   "effect": "coloradjust",
-   "slug": "charcoal",
-   "thumb": "thumb/coloradjust.charcoal.webp",
-   "params": {
-    "brightness": "-0.06",
-    "contrast": "0.55",
-    "saturation": "0.35",
-    "vibrance": "0"
-   }
-  },
-  {
-   "id": "filter.pastel",
-   "name": "Pastel",
-   "name_ar": "باستيل",
-   "effect": "coloradjust",
-   "slug": "pastel",
-   "thumb": "thumb/coloradjust.pastel.webp",
-   "params": {
-    "brightness": "0.06",
-    "contrast": "-0.15",
-    "saturation": "0.8",
-    "vibrance": "-0.3"
-   }
-  },
-  {
-   "id": "filter.bleach",
-   "name": "Bleach Bypass",
-   "name_ar": "بليتش باي باس",
-   "effect": "coloradjust",
-   "slug": "bleach",
-   "thumb": "thumb/coloradjust.bleach.webp",
-   "params": {
-    "brightness": "0.1",
-    "contrast": "0.45",
-    "saturation": "0.45",
-    "vibrance": "0"
-   }
-  },
-  {
-   "id": "filter.soft-light",
-   "name": "Soft Light",
-   "name_ar": "فاتح ناعم",
-   "effect": "coloradjust",
-   "slug": "soft-light",
-   "thumb": "thumb/coloradjust.soft-light.webp",
-   "params": {
-    "brightness": "0.12",
-    "contrast": "-0.1",
-    "saturation": "1.05",
-    "vibrance": "0"
-   }
-  },
-  {
-   "id": "filter.high-contrast",
-   "name": "High Contrast",
-   "name_ar": "تباين عالٍ",
-   "effect": "brightnesscontrast",
-   "slug": "high-contrast",
-   "thumb": "thumb/brightnesscontrast.high-contrast.webp",
-   "params": {
-    "brightness": "0",
-    "contrast": "0.9"
-   }
-  },
-  {
-   "id": "filter.neon",
-   "name": "Neon",
-   "name_ar": "نيون",
-   "effect": "huesaturation",
-   "slug": "neon",
-   "thumb": "thumb/huesaturation.neon.webp",
-   "params": {
-    "hue": "0",
-    "saturation": "1.9",
-    "vibrance": "0.6",
-    "lightness": "0"
-   }
-  },
-  {
-   "id": "filter.seventies",
-   "name": "Seventies",
-   "name_ar": "أفلام السبعينيات",
-   "effect": "temperature",
-   "slug": "seventies",
-   "thumb": "thumb/temperature.seventies.webp",
-   "params": {
-    "kelvin": "3600",
-    "strength": "0.6"
-   }
-  },
-  {
-   "id": "filter.warm-map",
-   "name": "Warm Map",
-   "name_ar": "خريطة دافئة",
-   "effect": "gradientmap",
-   "slug": "warm-map",
-   "thumb": "thumb/gradientmap.warm-map.webp",
-   "params": {
-    "color1": "#ff2a0a20",
-    "color2": "#ffc04a30",
-    "color3": "#ffffd080",
-    "saturation": "0.9",
-    "opacity": "0.85"
-   }
-  },
-  {
-   "id": "filter.warm-tones",
-   "name": "Warm Tones",
-   "name_ar": "درجات دافئة",
-   "effect": "tint",
-   "slug": "warm-tones",
-   "thumb": "thumb/tint.warm-tones.webp",
-   "params": {
-    "amount": "0.35",
-    "shadowColor": "#ff2a2010",
-    "highlightColor": "#fffff0d0"
+   },
+   "strength": {
+    "params": [
+     "liftAmount",
+     "gainAmount"
+    ],
+    "default": 0.9,
+    "min": 0.0,
+    "max": 1.0
    }
   }
  ]
