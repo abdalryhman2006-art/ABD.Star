@@ -881,8 +881,8 @@ internal fun SizeNameDialog(title: String, initial: String, dark: Boolean, onDis
 internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44.dp, shape: androidx.compose.ui.graphics.Shape = FieldShape) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val picker = app.absentmotion.platform.rememberLauncherForActivityResult(app.absentmotion.platform.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val picker = app.absentmotion.platform.rememberMediaPicker(imageOnly = true) { uri ->
+        if (uri == null) return@rememberMediaPicker
         scope.launch {
             val size = withContext(Dispatchers.IO) {
                 runCatching {
@@ -898,11 +898,11 @@ internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44
         }
     }
     Box(
-        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { picker.launch(arrayOf("image/*")) }.padding(horizontal = 14.dp),
+        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { picker.launch() }.padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(stringResource(R.string.newproject_from_image), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
-    val videoPicker = app.absentmotion.platform.rememberLauncherForActivityResult(app.absentmotion.platform.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val videoPicker = app.absentmotion.platform.rememberMediaPicker(videoOnly = true) { uri ->
+        if (uri == null) return@rememberMediaPicker
         scope.launch {
             val size = withContext(Dispatchers.IO) {
                 runCatching {
@@ -924,7 +924,7 @@ internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44
         }
     }
     Box(
-        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { videoPicker.launch(arrayOf("video/*")) }.padding(horizontal = 14.dp),
+        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { videoPicker.launch() }.padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(stringResource(R.string.newproject_from_video), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
     if (form.image != null && !form.element) Row(
