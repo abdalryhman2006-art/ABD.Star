@@ -401,9 +401,13 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
+            val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
+            val previewRoom = (available - 42.dp - 46.dp - lower).coerceAtLeast(MinPreview)
+            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
+            val bottomHeight = (available - 42.dp - 46.dp - previewHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
-                Box(Modifier.fillMaxWidth().weight(1f).tutorialTarget("preview")) {
+                Box(Modifier.fillMaxWidth().height(previewHeight).tutorialTarget("preview")) {
                     Preview(state, Modifier.fillMaxSize())
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                     Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).presence(slideX = 0.4f).tutorialGuard(any = true)) }
@@ -418,7 +422,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
-                    Box(Modifier.fillMaxWidth().height(wanted)) {
+                    Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
                         Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
                         LowerPanels(state, addLibrary)
                     }
@@ -429,7 +433,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 bottom(Modifier.weight(1f).height(lower))
             } else Column(Modifier.fillMaxSize()) {
                 top()
-                bottom(Modifier.fillMaxWidth().height(lower))
+                bottom(Modifier.fillMaxWidth().height(bottomHeight))
             }
         }
 }
