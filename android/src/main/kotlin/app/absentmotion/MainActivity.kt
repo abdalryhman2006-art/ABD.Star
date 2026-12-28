@@ -365,6 +365,7 @@ class MainActivity : ComponentActivity() {
                         }
                         exportingFromList?.let { ExportScreen(it, 0, engine, settings, fromProjectList = true, outdated) { exportingFromList = null } }
                         app.absentmotion.ui.export.PresetSharing.preset?.let { app.absentmotion.ui.export.PresetShareScreen(it, engine, settings) { app.absentmotion.ui.export.PresetSharing.preset = null } }
+                        app.absentmotion.ui.export.PresetSharing.qrPreset?.let { app.absentmotion.ui.home.PresetQrDialog(it) { app.absentmotion.ui.export.PresetSharing.qrPreset = null } }
                         LowMemoryNotice()
                     }
                 } else if (open != null) {

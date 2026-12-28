@@ -187,6 +187,7 @@ private fun LinkImportButton(size: androidx.compose.ui.unit.TextUnit, modifier: 
         }
     }
     if (camera) LinkCameraScan({ camera = false }) { text ->
+        if (handlePresetQr(context, text)) { camera = false; return@LinkCameraScan true }
         if (app.absentmotion.library.projectFileLink(text) == null) return@LinkCameraScan false
         camera = false
         ProjectLinkStart.text = text

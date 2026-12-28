@@ -1,3 +1,4 @@
+// Modified for ABD.Star on 2026-12-28: preset QR export and import.
 package app.absentmotion.ui.export
 
 import android.provider.OpenableColumns
@@ -181,6 +182,7 @@ internal class PresetShare(val preset: app.absentmotion.library.SavedPreset, val
 
 internal object PresetSharing {
     var preset by globalState { mutableStateOf<app.absentmotion.library.SavedPreset?>(null) }
+    var qrPreset by globalState { mutableStateOf<app.absentmotion.library.SavedPreset?>(null) }
     var revision by globalState { androidx.compose.runtime.mutableIntStateOf(0) }
 }
 

@@ -1,3 +1,4 @@
+// Modified for ABD.Star on 2026-12-28: preset QR export and import.
 package app.absentmotion.ui.home
 
 import app.absentmotion.platform.BitmapFactory
@@ -152,6 +153,7 @@ fun TemplatesTab(version: Int, onTemplate: (String) -> Unit, onProject: (Scene) 
                                 stringResource(R.string.rename) to HomeIcons.Pencil to { menu = null; renaming = p.id to p.title },
                                 stringResource(R.string.delete) to HomeIcons.Delete to { menu = null; confirm = R.string.template_delete_preset to { scope.launch { withContext(Dispatchers.IO) { presets.delete(p.id) }; rev++ } } },
                                 stringResource(R.string.preset_share) to HomeIcons.Export to { menu = null; app.absentmotion.ui.export.PresetSharing.preset = p },
+                                stringResource(R.string.preset_qr_export) to HomeIcons.Export to { menu = null; app.absentmotion.ui.export.PresetSharing.qrPreset = p },
                             )
                         }
                     }
