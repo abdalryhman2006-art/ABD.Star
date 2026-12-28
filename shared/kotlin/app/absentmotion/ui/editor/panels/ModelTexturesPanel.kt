@@ -122,7 +122,7 @@ internal fun TexturesPanel(state: EditorState, layer: Layer, modifier: Modifier 
             Toast.makeText(context, context.resources.getQuantityString(R.plurals.model_pictures_added, count, "$count", layer.label), Toast.LENGTH_SHORT).show()
         }
     }
-    val pickOne = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val pickOne = app.absentmotion.platform.rememberMediaPicker(imageOnly = true) { uri ->
         val index = replacing
         if (uri != null && index >= 0) add(listOf(uri)) { listOf(index to 0) }
     }
@@ -141,7 +141,7 @@ internal fun TexturesPanel(state: EditorState, layer: Layer, modifier: Modifier 
         if (missing.isNotEmpty()) Text(stringResource(R.string.model_pictures_hint), color = Am.Caption, fontSize = 12.sp, lineHeight = 15.sp)
         for (m in materials) MaterialRow(
             layer, m, facts?.pictures?.getOrNull(m.texture), folder != null,
-            onPicture = { replacing = m.index; pickOne.launch(arrayOf("image/*")) },
+            onPicture = { replacing = m.index; pickOne.launch() },
             onTint = {
                 state.fullColor = FullColor(layer.materialTint(m.index)) { value, drag -> state.editSelected(if (drag) "model-tint-${m.index}" else null) { it.withMaterialTint(m.index, value) } }
             },

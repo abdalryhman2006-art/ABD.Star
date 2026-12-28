@@ -4113,4 +4113,5 @@
     <string name="silence_cut_none">ما في سكتات</string>
     <string name="newproject_from_video">من فيديو</string>
     <string name="newproject_video_unreadable">هذا الفيديو ما ينقرأ</string>
+    <string name="media_from_gallery">من المعرض</string>
 </resources>

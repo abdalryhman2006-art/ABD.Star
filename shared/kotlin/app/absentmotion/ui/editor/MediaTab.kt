@@ -519,7 +519,7 @@ internal fun MediaTab(state: EditorState, modifier: Modifier, library: AddLibrar
             }
             item(key = "files") {
                 Column(cell.padding(6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    MediaSquare(TextIcons.Import, stringResource(R.string.sounds_from_files), false) { MediaPicks.openFiles() }
+                    MediaSquare(TextIcons.Import, stringResource(R.string.media_from_gallery), false) { MediaPicks.openVisual() }
                     if (app.absentmotion.platform.PlatformFeatures.linkFolders) MediaSquare(app.absentmotion.ui.home.HomeIcons.Folder, app.absentmotion.platform.linkFolderLabel(), false) { app.absentmotion.platform.linkMediaFolder() }
                 }
             }

@@ -3905,4 +3905,5 @@
     <string name="silence_cut_none">Sessiz aralık yok</string>
     <string name="newproject_from_video">Videodan</string>
     <string name="newproject_video_unreadable">Bu video okunamıyor</string>
+    <string name="media_from_gallery">Galeriden</string>
 </resources>

@@ -539,8 +539,8 @@ private fun SpriteSetup(state: EditorState, layer: Layer, advanced: Boolean, onA
             }
         }
     }
-    val pickSheet = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val pickSheet = app.absentmotion.platform.rememberMediaPicker(imageOnly = true) { uri ->
+        if (uri == null) return@rememberMediaPicker
         scope.launch {
             val declared = imageDeclaration(context, uri)
             if (declared == null) Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
@@ -598,7 +598,7 @@ private fun SpriteSetup(state: EditorState, layer: Layer, advanced: Boolean, onA
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         AccentPill(stringResource(R.string.sprite_add_frames), Modifier.weight(1f)) { pickFrames.launch(arrayOf("image/*")) }
-        AccentPill(stringResource(R.string.sprite_slice_sheet), Modifier.weight(1f), primary = false) { pickSheet.launch(arrayOf("image/*")) }
+        AccentPill(stringResource(R.string.sprite_slice_sheet), Modifier.weight(1f), primary = false) { pickSheet.launch() }
     }
     SectionBar(stringResource(R.string.shape_param_advanced), advanced, null, true, {}, onAdvanced)
     if (!advanced) return
