@@ -1,0 +1,1 @@
+First ABD.Star build. Fork of AbsentMotion 6.0.0 with the upstream updater removed.
