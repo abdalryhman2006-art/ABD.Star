@@ -66,7 +66,7 @@ private const val SPARKLES = 12
 
 private val NeonPink = Color(0xFFFF2D6E)
 private val NeonRimLight = Color(0xFFFFA6C4)
-private val NeonSilver = Color(0xFFF7F8FC)
+private val NeonSilver = Color(0xFFFFFFFF)
 private val NeonInk = Color(0xFF2A0A16)
 private val NeonTwinkle = Color(0xFFFFE3EE)
 private val PillHeight = 38.dp
@@ -160,7 +160,7 @@ private fun NeonTitle(motion: Boolean, darkText: Boolean) {
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.4.sp,
-            shadow = if (darkText) Shadow(Color(0x33FFFFFF), Offset(0f, 1f), 1f) else Shadow(Color(0x66000000), Offset(0f, 1f), 3f),
+            shadow = if (darkText) Shadow(Color(0x33FFFFFF), Offset(0f, 1f), 2f) else Shadow(Color(0x99000000), Offset(0f, 2f), 6f),
         ),
     )
     Box(
@@ -195,54 +195,55 @@ private fun DrawScope.neonPill(sweep: Float, orbit: Float, twinkle: Float, darkT
     val radius = h / 2f
     val pill = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, w, h, CornerRadius(radius, radius))) }
 
-    for (i in 0..4) {
-        val spread = radius * (0.06f + 0.15f * i)
+    for (i in 0..5) {
+        val spread = u * (1.5f + 1.7f * i)
         drawRoundRect(
-            color = NeonPink.copy(alpha = 0.11f - 0.021f * i),
+            color = NeonPink.copy(alpha = 0.085f - 0.012f * i),
             topLeft = Offset(-spread, -spread),
             size = Size(w + spread * 2f, h + spread * 2f),
             cornerRadius = CornerRadius(radius + spread, radius + spread),
-            style = Stroke(width = radius * 0.34f),
+            style = Stroke(width = u * 2.2f),
         )
     }
 
-    val glass = if (darkText) listOf(Color(0xB8FFFFFF), Color(0x8CFFFFFF), Color(0xA8FFFFFF)) else listOf(Color(0x5EFFFFFF), Color(0x1FFFFFFF), Color(0x38FFFFFF))
+    drawPath(pill, Color(0x0E000000))
+    val glass = if (darkText) listOf(Color(0xC8FFFFFF), Color(0xA0FFFFFF), Color(0xB4FFFFFF)) else listOf(Color(0x74FFFFFF), Color(0x3EFFFFFF), Color(0x5AFFFFFF))
     drawPath(pill, Brush.verticalGradient(glass))
     val inset = u * 1.3f
     drawRoundRect(
         Color(0x59FFFFFF), Offset(inset, inset), Size((w - inset * 2f).coerceAtLeast(0f), (h - inset * 2f).coerceAtLeast(0f)),
         CornerRadius(radius, radius), style = Stroke(u * 0.9f),
     )
-    drawRoundRect(NeonPink, Offset(0f, 0f), Size(w, h), CornerRadius(radius, radius), style = Stroke(u * 1.5f))
+    drawRoundRect(NeonPink, Offset(0f, 0f), Size(w, h), CornerRadius(radius, radius), style = Stroke(u * 1.6f))
     val inner = u * 1.9f
     drawRoundRect(NeonRimLight.copy(alpha = 0.7f), Offset(inner, inner), Size((w - inner * 2f).coerceAtLeast(0f), (h - inner * 2f).coerceAtLeast(0f)), CornerRadius(radius, radius), style = Stroke(u * 0.7f))
 
     clipPath(pill) {
-        val band = w * 0.42f
+        val band = w * 0.38f
         val x = -band + (w + band * 2f) * sweep
         rotate(16f, pivot = Offset(w / 2f, h / 2f)) {
             drawRect(
-                Brush.horizontalGradient(listOf(Color.Transparent, Color(0x73FFFFFF), Color.Transparent), startX = x, endX = x + band),
+                Brush.horizontalGradient(listOf(Color.Transparent, Color(0x4DFFFFFF), Color.Transparent), startX = x, endX = x + band),
                 topLeft = Offset(x, -h),
                 size = Size(band, h * 3f),
             )
         }
     }
 
-    val a = w * 0.54f
-    val b = h * 0.86f
+    val a = w * 0.52f
+    val b = h * 0.70f
     rotate(-7f, pivot = Offset(w / 2f, h / 2f)) {
-        val segments = 84
+        val segments = 96
         for (i in 0 until segments) {
             val t0 = (i / segments.toFloat() + orbit) * 2f * PI.toFloat()
             val t1 = ((i + 1) / segments.toFloat() + orbit) * 2f * PI.toFloat()
             val light = ((cos(t0 - 0.9f) + 1f) / 2f)
-            val alpha = 0.04f + 0.30f * light * light
+            val alpha = 0.02f + 0.16f * light * light
             drawLine(
                 Color.White.copy(alpha = alpha),
                 Offset(w / 2f + a * cos(t0), h / 2f + b * sin(t0)),
                 Offset(w / 2f + a * cos(t1), h / 2f + b * sin(t1)),
-                strokeWidth = u * 0.9f,
+                strokeWidth = u * 0.8f,
             )
         }
     }
@@ -250,8 +251,8 @@ private fun DrawScope.neonPill(sweep: Float, orbit: Float, twinkle: Float, darkT
     val sparks = listOf(0.13f to 0.30f, 0.24f to 0.72f, 0.61f to 0.26f, 0.83f to 0.68f, 0.44f to 0.18f, 0.70f to 0.82f)
     sparks.forEachIndexed { i, (fx, fy) ->
         val pulse = 0.42f + 0.58f * abs(sin(twinkle * PI.toFloat() + i * 0.85f))
-        val dot = h * 0.030f * (0.55f + 0.75f * pulse)
-        drawCircle(NeonTwinkle.copy(alpha = 0.8f * pulse), dot, Offset(w * fx, h * fy))
+        val dot = h * 0.026f * (0.55f + 0.75f * pulse)
+        drawCircle(NeonTwinkle.copy(alpha = 0.65f * pulse), dot, Offset(w * fx, h * fy))
     }
 }
 
