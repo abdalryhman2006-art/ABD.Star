@@ -4072,4 +4072,13 @@
         <item quantity="other">سيُضاف %1$s تأثير</item>
     </plurals>
     <string name="filters">فلاتر</string>
+    <string name="preset_qr_export">رمز QR</string>
+    <string name="preset_qr_export_title">%1$s كرمز QR</string>
+    <string name="preset_qr_export_hint">امسح هذا الرمز بـ ABD.Star لإضافة الإعداد المسبق على هاتف آخر.</string>
+    <string name="preset_qr_too_big">حجم هذا الإعداد المسبق %1$s بايت بعد الترميز، أكثر من %2$s التي يمكن لرمز QR حملها بثقة. احفظه كملف بدل ذلك.</string>
+    <string name="preset_qr_save_file">حفظ كملف .abdpreset</string>
+    <string name="preset_qr_saved">تم الحفظ: %1$s</string>
+    <string name="preset_qr_imported">تمت إضافة الإعداد المسبق: %1$s</string>
+    <string name="preset_qr_import_failed">هذا الرمز ليس إعداداً مسبقاً من ABD.Star، أو أنه تالف.</string>
+    <string name="preset_qr_rejected">لا يمكن تحويل هذا الإعداد المسبق إلى رمز QR: يحتوي وسائط أو حقلاً غير مسموح.</string>
 </resources>
