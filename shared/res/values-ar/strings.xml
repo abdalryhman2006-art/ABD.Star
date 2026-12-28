@@ -4081,4 +4081,10 @@
     <string name="preset_qr_imported">تمت إضافة الإعداد المسبق: %1$s</string>
     <string name="preset_qr_import_failed">هذا الرمز ليس إعداداً مسبقاً من ABD.Star، أو أنه تالف.</string>
     <string name="preset_qr_rejected">لا يمكن تحويل هذا الإعداد المسبق إلى رمز QR: يحتوي وسائط أو حقلاً غير مسموح.</string>
+    <string name="preset_card_name">اسم الإعداد</string>
+    <string name="preset_card_handle">حسابك (اختياري)</string>
+    <string name="preset_card_handle_two">حساب ثانٍ (اختياري)</string>
+    <string name="preset_card_save">حفظ البطاقة</string>
+    <string name="preset_card_saved">تم حفظ البطاقة: %1$s</string>
+    <string name="preset_card_failed">تعذر رسم البطاقة.</string>
 </resources>

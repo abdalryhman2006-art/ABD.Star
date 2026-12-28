@@ -14,6 +14,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +51,7 @@ import app.absentmotion.platform.LocalContext
 import app.absentmotion.platform.Toast
 import app.absentmotion.platform.sheetDialogProperties
 import app.absentmotion.ui.theme.Am
+import app.absentmotion.ui.theme.withUiFont
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -146,8 +156,45 @@ internal fun PresetQrDialog(preset: SavedPreset, onClose: () -> Unit) {
             Text(stringResource(R.string.preset_qr_export_title, preset.title), color = Am.HomeInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             when (result) {
                 is AbdStarPresetQrEncodeResult.Success -> {
-                    QrCode(result.payload, Modifier.size(260.dp))
+                    var cardName by remember(preset.id) { mutableStateOf(preset.title) }
+                    var handleOne by remember(preset.id) { mutableStateOf("") }
+                    var handleTwo by remember(preset.id) { mutableStateOf("") }
+                    var card by remember(preset.id) { mutableStateOf<android.graphics.Bitmap?>(null) }
+                    LaunchedEffect(result.payload, cardName, handleOne, handleTwo) {
+                        kotlinx.coroutines.delay(250)
+                        card = withContext(Dispatchers.Default) {
+                            renderPresetCard(result.payload, cardName.ifBlank { preset.title }, listOf(handleOne, handleTwo), presetCardNumber(context) + 1)
+                        }
+                    }
+                    CardField(stringResource(R.string.preset_card_name), cardName) { cardName = it }
+                    CardField(stringResource(R.string.preset_card_handle), handleOne) { handleOne = it }
+                    CardField(stringResource(R.string.preset_card_handle_two), handleTwo) { handleTwo = it }
+                    card?.let { bitmap ->
+                        androidx.compose.foundation.Image(
+                            bitmap.asImageBitmap(), null, Modifier.size(260.dp).clip(RoundedCornerShape(14.dp)),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                        )
+                    }
                     Text(stringResource(R.string.preset_qr_export_hint), color = Am.HomeMid, fontSize = 13.sp)
+                    QrAction(stringResource(R.string.preset_card_save)) {
+                        scope.launch {
+                            val bitmap = card ?: withContext(Dispatchers.Default) {
+                                renderPresetCard(result.payload, cardName.ifBlank { preset.title }, listOf(handleOne, handleTwo), presetCardNumber(context) + 1)
+                            }
+                            if (bitmap == null) {
+                                Toast.makeText(context, context.getString(R.string.preset_card_failed), Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
+                            val message = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    val cardFile = "abdstar-preset-" + nextPresetCardNumber(context) + ".png"
+                                    MediaStoreExport(context).save(null, cardFile, "image/png") { output -> bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output) }
+                                    context.getString(R.string.preset_card_saved, cardFile)
+                                }.getOrElse { context.getString(R.string.backup_error_generic, it.message ?: it.javaClass.simpleName) }
+                            }
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
                 is AbdStarPresetQrEncodeResult.Oversized -> {
                     Text(
@@ -182,5 +229,19 @@ private fun QrAction(label: String, primary: Boolean = true, onClick: () -> Unit
         Alignment.Center,
     ) {
         Text(label, color = if (primary) Am.OnNavy else Am.HomeInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun CardField(label: String, value: String, onValue: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = Am.HomeMid, fontSize = 12.sp)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.HomeBg).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            BasicTextField(
+                value, onValue, Modifier.fillMaxWidth(), singleLine = true,
+                textStyle = TextStyle(color = Am.HomeInk, fontSize = 15.sp, textAlign = TextAlign.End).withUiFont(),
+                cursorBrush = SolidColor(Am.Navy),
+            )
+        }
     }
 }

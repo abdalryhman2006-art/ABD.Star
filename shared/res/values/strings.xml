@@ -3925,4 +3925,10 @@
     <string name="preset_qr_import_failed">That code is not an ABD.Star preset, or it is damaged.</string>
     <string name="preset_qr_rejected">This preset cannot be a QR code: it contains media or a field that is not allowed.</string>
     <string name="filters">Filters</string>
+    <string name="preset_card_name">Preset name</string>
+    <string name="preset_card_handle">Your handle (optional)</string>
+    <string name="preset_card_handle_two">Second handle (optional)</string>
+    <string name="preset_card_save">Save the card</string>
+    <string name="preset_card_saved">Card saved: %1$s</string>
+    <string name="preset_card_failed">Could not draw the card.</string>
 </resources>
