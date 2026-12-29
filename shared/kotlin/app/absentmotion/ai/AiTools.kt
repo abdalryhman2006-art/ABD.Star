@@ -174,6 +174,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         dismiss()
         state.playing = false
         if (risks(AiAction.Smooth, true, false).isNotEmpty()) smoothing = smoothing.copy(method = FrameInterpolation.Flow, level = SmoothLevel.Medium)
+        smoothing = smoothing.copy(level = if (AiModelChoice.used(AiAction.Smooth) == AiTier.Helium) SmoothLevel.Low else SmoothLevel.Medium)
         smoothSetup = layer
     }
 
@@ -216,6 +217,7 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         }
         if (action == AiAction.Stems && !confirmed) {
             dismiss()
+            stemsFour = AiModelChoice.used(AiAction.Stems) == AiTier.Xenon && ProEngineHost.usable(context, ProModel.Stems)
             stemsSetup = layer
             return
         }
@@ -239,21 +241,24 @@ class AiTools(private val context: Context, private val state: EditorState, priv
         }
         if (action == AiAction.Enhance && !confirmed) {
             dismiss()
-            enhance = EnhanceOptions(max = !layer.mediaFill!!.video && app.absentmotion.platform.PlatformFeatures.desktop)
+            val enhanceTier = AiModelChoice.used(AiAction.Enhance)
+            val faces = enhanceTier == AiTier.Xenon && layer.mediaFill?.video == false && app.absentmotion.platform.PlatformFeatures.aiFaces
+            enhance = EnhanceOptions(max = !layer.mediaFill!!.video && app.absentmotion.platform.PlatformFeatures.desktop,
+                mode = if (faces) EnhanceMode.Faces else EnhanceMode.Upscale2, restore = faces)
             enhanceSetup = layer
             return
         }
         if (action == AiAction.Remove && !confirmed) {
             if (retry != action) removal = RemoveSelection()
             dismiss()
-            removeQuality = RemoveQuality.Strong
+            removeQuality = if (AiModelChoice.used(AiAction.Remove) == AiTier.Helium) RemoveQuality.Light else RemoveQuality.Strong
             removeSetup = layer
             return
         }
         if (action == AiAction.Background && !confirmed) {
             if (retry != action) Cutout.parse(layer.backgroundMark?.node?.get("option")).let { subject = it.keep; edge = it.edge }
             dismiss()
-            cutoutQuality = if (AiModel.Cutout.installed(context)) CutoutQuality.Best else CutoutQuality.Standard
+            cutoutQuality = if (AiModel.Cutout.installed(context) && AiModelChoice.used(AiAction.Background) != AiTier.Helium) CutoutQuality.Best else CutoutQuality.Standard
             cutoutSetup = layer
             return
         }

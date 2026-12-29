@@ -66,6 +66,28 @@ jobs:
         run: tools/build_skia.sh
       - name: Build the debug APK that installs on a phone
         run: ./gradlew :app:assembleFossDebug --no-daemon
+      - name: Sign the APKs with the ABD.Star release key
+        env:
+          KEYSTORE_B64: ${{ secrets.ABDSTAR_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ABDSTAR_KEYSTORE_PASSWORD }}
+          LINEAGE_B64: ${{ secrets.ABDSTAR_LINEAGE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          test -n "$LINEAGE_B64"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/abds.jks"
+          echo "$LINEAGE_B64" | base64 -d > "$RUNNER_TEMP/abds-lineage.bin"
+          for apk in android/build/outputs/apk/foss/debug/*.apk; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/abds.jks" --ks-pass "env:KEYSTORE_PASSWORD" --ks-key-alias abdstar-release \
+              --lineage "$RUNNER_TEMP/abds-lineage.bin" \
+              --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true \
+              --out "$apk.signed" "$apk"
+            mv "$apk.signed" "$apk"
+            echo "== signed $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+            sha256sum "$apk"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ABDStar-1.0.0-foss-arm64-debug
@@ -81,6 +103,28 @@ jobs:
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+      - name: Sign the APKs with the ABD.Star release key
+        env:
+          KEYSTORE_B64: ${{ secrets.ABDSTAR_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ABDSTAR_KEYSTORE_PASSWORD }}
+          LINEAGE_B64: ${{ secrets.ABDSTAR_LINEAGE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          test -n "$LINEAGE_B64"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/abds.jks"
+          echo "$LINEAGE_B64" | base64 -d > "$RUNNER_TEMP/abds-lineage.bin"
+          for apk in android/build/outputs/apk/foss/release/*.apk; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/abds.jks" --ks-pass "env:KEYSTORE_PASSWORD" --ks-key-alias abdstar-release \
+              --lineage "$RUNNER_TEMP/abds-lineage.bin" \
+              --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true \
+              --out "$apk.signed" "$apk"
+            mv "$apk.signed" "$apk"
+            echo "== signed $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+            sha256sum "$apk"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: foss-apk
@@ -131,6 +175,23 @@ jobs:
         run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - name: Sign the APKs with the ABD.Star release key
+        env:
+          KEYSTORE_B64: ${{ secrets.ABDSTAR_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ABDSTAR_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/abds.jks"
+          for apk in android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/abds.jks" --ks-pass "env:KEYSTORE_PASSWORD" --ks-key-alias abdstar-release \
+              --out "$apk.signed" "$apk"
+            mv "$apk.signed" "$apk"
+            echo "== signed $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+            sha256sum "$apk"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: compat-apk
@@ -187,6 +248,23 @@ jobs:
           for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
       - name: Check unsigned APK packaging
         run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Sign the APKs with the ABD.Star release key
+        env:
+          KEYSTORE_B64: ${{ secrets.ABDSTAR_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ABDSTAR_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/abds.jks"
+          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+              --ks "$RUNNER_TEMP/abds.jks" --ks-pass "env:KEYSTORE_PASSWORD" --ks-key-alias abdstar-release \
+              --out "$apk.signed" "$apk"
+            mv "$apk.signed" "$apk"
+            echo "== signed $apk"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+            sha256sum "$apk"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: x86_64-apk

@@ -77,14 +77,6 @@ android {
         }
     }
 
-    signingConfigs {
-        getByName("debug") {
-            storeFile = rootProject.file("debug.keystore")
-            storePassword = "abdstar"
-            keyAlias = "abdstar"
-            keyPassword = "abdstar"
-        }
-    }
 
     buildTypes {
         debug {
