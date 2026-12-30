@@ -420,16 +420,23 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
                 }
             }
+            val panelOpen = state.effectBrowserOpen || state.presetsOpen || state.mediaBrowserOpen || state.addOpen || state.volumeOpen ||
+                (state.selectedId != null && state.panel != EditorPanel.Tools) || state.drawing is app.absentmotion.editor.PointMode
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
-                Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
-                    Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
-                        if (state.effectBrowserOpen) {
-                            Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
-                        } else {
-                            Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
-                            LowerPanels(state, addLibrary)
+                Column(modifier) {
+                    Box(Modifier.weight(1f).fillMaxWidth().onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
+                        Box(Modifier.fillMaxWidth().height(((if (beside) wanted else maxOf(wanted, bottomHeight)) - BarRoom).coerceAtLeast(120.dp))) {
+                            if (state.effectBrowserOpen) {
+                                Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
+                            } else if (panelOpen) {
+                                Box(Modifier.fillMaxSize()) { LowerPanels(state, addLibrary) }
+                            } else {
+                                Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
+                                LowerPanels(state, addLibrary)
+                            }
                         }
                     }
+                    EditorToolBar(state, Modifier.fillMaxWidth())
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -459,6 +466,7 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 88.dp
+private val BarRoom = 58.dp
 private val MinPreview = 120.dp
 private val MinLower = 140.dp
 private val TypingPreview = 200.dp
@@ -505,7 +513,7 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
                 AddButton(state, Modifier.align(Alignment.BottomEnd).tutorialTarget("add"))
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
-            tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)
+            tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top, bar = top)
             nativeScale -> LayerPanel(state, lower.fillMaxHeight().tutorialTarget("panel"))
             else -> app.absentmotion.ui.editor.panels.PhoneFit((if (tall) lower.fillMaxHeight() else lower.height(PanelHeight)).tutorialTarget("panel")) { LayerPanel(state, Modifier.fillMaxSize()) }
         }

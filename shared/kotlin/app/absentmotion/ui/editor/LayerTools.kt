@@ -158,11 +158,13 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.res.stringResource
+import app.absentmotion.editor.addText
+import app.absentmotion.editor.startFreehand
 import app.absentmotion.R
 import app.absentmotion.ui.HoldName
 
 @Composable
-fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
+fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false, bar: Boolean = true) {
     val still = state.selectedId?.let { state.scene.layer(it) }
     var properties by remember(state.selectedId) { mutableStateOf(false) }
     var moving by remember(state.selectedId) { mutableStateOf(false) }
@@ -236,7 +238,64 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         }
         val hold = if (deskLayout) { { controls = true } } else null
         if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu) } }
-        else key(state.selectedId) { CapCutToolRow(rows.flatten() + more, hold, controlsMenu) }
+        else if (bar) key(state.selectedId) { CapCutToolRow(rows.flatten() + more, hold, controlsMenu) }
+    }
+    AiProgressDialog(ai)
+}
+
+@Composable
+internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
+    val still = state.selectedId?.let { state.scene.layer(it) }
+    var properties by remember(state.selectedId) { mutableStateOf(false) }
+    var moving by remember(state.selectedId) { mutableStateOf(false) }
+    var captions by remember(state.selectedId) { mutableStateOf(false) }
+    var controls by remember(state.selectedId) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
+    if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
+    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false }
+    if (state.loopOpen) still?.let { LoopSheet(state, it) { state.loopOpen = false } }
+    if (properties) {
+        ElementProperties(state, { properties = false }, modifier)
+        return
+    }
+    val kind = still?.kind
+    if (kind == "camera" && moving) state.selectedId?.let { CameraMovesSheet(state, it) { moving = false } }
+    val editorScope = LocalEditorScope.current
+    var shooting by remember { mutableStateOf(false) }
+    val storage = app.absentmotion.platform.rememberStorageAccess()
+    val outside = stringResource(R.string.screenshot_outside)
+    val saved = stringResource(R.string.screenshot_saved)
+    val failed = stringResource(R.string.screenshot_failed)
+    val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }) {
+        fun shoot() {
+            shooting = true
+            editorScope.launch {
+                val done = try { state.screenshotFrame(context, editorScope) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false } finally { shooting = false }
+                Toast.makeText(context, if (done) saved else failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (!state.canScreenshot(state.selected)) Toast.makeText(context, outside, Toast.LENGTH_SHORT).show()
+        else if (storage.ready { shoot() }) shoot()
+    }
+    val rows = toolRows(state, still, acts)
+    val posable = kind == "model" && app.absentmotion.ui.editor.panels.rememberModelFacts(still)?.bones?.isNotEmpty() == true
+    val more = moreTools(state, still, acts, posable, ai.running != null, shooting, rememberToolButtons(state, still))
+    val controlsMenu: @Composable () -> Unit = {
+        Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
+    }
+    val add = listOf(
+        Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 19f)) { state.playing = false; state.mediaBrowserOpen = true },
+        Tile(Tool(R.string.add_quick_text, ChromeIcons.TextTool, 19f)) { state.playing = false; state.addText() },
+        Tile(Tool(R.string.add_tab_audio, ChromeIcons.AudioTab, 19f)) { state.playing = false; state.recordOpen = true },
+        Tile(Tool(R.string.add_tab_object_asset, ChromeIcons.ObjectTab, 19f)) { state.playing = false; state.addOpen = true },
+        Tile(Tool(R.string.add_quick_freehand_brush, ChromeIcons.Freehand, 19f)) { state.playing = false; state.startFreehand() },
+        Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 19f)) { state.playing = false; openPresets(state) },
+    )
+    val bar = add + (if (still == null) listOf<Tile>() else rows.flatten()) + more
+    Column(modifier.background(Am.Panel)) {
+        key(state.selectedId) { CapCutToolRow(bar, null, controlsMenu) }
     }
     AiProgressDialog(ai)
 }
