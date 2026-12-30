@@ -180,7 +180,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         ElementProperties(state, { properties = false }, modifier)
         return
     }
-    Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
+    if (side || bar) Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px)) {
             SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
             Spacer(Modifier.width(17.px))
@@ -280,21 +280,50 @@ internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
         if (!state.canScreenshot(state.selected)) Toast.makeText(context, outside, Toast.LENGTH_SHORT).show()
         else if (storage.ready { shoot() }) shoot()
     }
-    val rows = toolRows(state, still, acts)
-    val posable = kind == "model" && app.absentmotion.ui.editor.panels.rememberModelFacts(still)?.bones?.isNotEmpty() == true
-    val more = moreTools(state, still, acts, posable, ai.running != null, shooting, rememberToolButtons(state, still))
     val controlsMenu: @Composable () -> Unit = {
         Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
     }
-    val add = listOf(
+    val pick = {
+        if (state.selectedId == null) state.scene.layers.lastOrNull()?.let { state.selectedId = it.id }
+    }
+    val bar = listOf(
         Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 19f)) { state.playing = false; state.mediaBrowserOpen = true },
         Tile(Tool(R.string.add_quick_text, ChromeIcons.TextTool, 19f)) { state.playing = false; state.addText() },
         Tile(Tool(R.string.add_tab_audio, ChromeIcons.AudioTab, 19f)) { state.playing = false; state.recordOpen = true },
         Tile(Tool(R.string.add_tab_object_asset, ChromeIcons.ObjectTab, 19f)) { state.playing = false; state.addOpen = true },
         Tile(Tool(R.string.add_quick_freehand_brush, ChromeIcons.Freehand, 19f)) { state.playing = false; state.startFreehand() },
         Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 19f)) { state.playing = false; openPresets(state) },
+        Tile(Effects) { pick(); state.effectIndex = -1; state.panel = EditorPanel.Effects },
+        Tile(Tool(R.string.filters, PanelIcons.Palette, 19f)) { pick(); openEffectBrowser(state, "filters") },
+        Tile(Tool(R.string.a11y_speed, PanelIcons.Speed, 19f)) { pick(); state.panel = EditorPanel.Speed },
+        Tile(Tool(R.string.a11y_split, PanelIcons.Split, 19f)) { pick(); state.split() },
+        Tile(Tool(R.string.a11y_trim_start, PanelIcons.TrimLeft, 19f)) { pick(); state.trimStart() },
+        Tile(Tool(R.string.a11y_trim_end, PanelIcons.TrimRight, 19f)) { pick(); state.trimEnd() },
+        Tile(Tool(R.string.volume_volume, AudioIcons.Speaker, 19f)) { pick(); state.volumeOpen = true },
+        Tile(MoveTransform) { pick(); state.panel = EditorPanel.MoveTransform },
+        Tile(Blending) { pick(); state.panel = EditorPanel.Blending },
+        Tile(ColorFill) { pick(); state.panel = EditorPanel.ColorFill },
+        Tile(BorderShadow) { pick(); state.panel = EditorPanel.BorderShadow },
+        Tile(EditShape) { pick(); state.panel = EditorPanel.EditShape },
+        Tile(EditText) { pick(); state.panel = EditorPanel.EditText },
+        Tile(AdjustText) { pick(); state.panel = EditorPanel.AdjustText },
+        Tile(Crop) { pick(); if (state.selected?.canCrop == true) state.openCrop() },
+        Tile(ReverseTool) { pick(); ai.apply(AiAction.Reverse) },
+        Tile(CaptionTools) { pick(); acts.captions() },
+        Tile(ScreenshotTool) { acts.screenshot() },
+        Tile(BeatMarkersTool) { pick(); state.playing = false; state.beatMarkersOpen = true },
+        Tile(BeatLinkTool) { pick(); state.playing = false; state.beatLinkOpen = true },
+        Tile(LoopTool) { pick(); state.loopOpen = true },
+        Tile(DrawOnLayer) { pick(); if (state.selected?.paintable == true) state.paintOnLayer() },
+        Tile(ThreeDLayer) { pick(); state.selectedId?.let { state.editSelected { layer -> layer.copy(node = layer.node.with("threeD", if (layer.node["threeD"] == "true") null else "true")) } } },
+        Tile(TexturesTool) { pick(); state.panel = EditorPanel.Textures },
+        Tile(PoseTool) { pick(); state.panel = EditorPanel.Pose },
+        Tile(ModelOptions) { pick(); state.panel = EditorPanel.Model },
+        Tile(CameraOptions) { pick(); state.panel = EditorPanel.Camera },
+        Tile(LightOptions) { pick(); state.panel = EditorPanel.Light },
+        Tile(Presets) { openPresets(state) },
+        Tile(AiTools) { pick(); openEffectBrowser(state, "ai") },
     )
-    val bar = add + (if (still == null) listOf<Tile>() else rows.flatten()) + more
     val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     Column(modifier.background(Am.Panel)) {
         CapCutToolRow(bar, null, controlsMenu, barScroll)
