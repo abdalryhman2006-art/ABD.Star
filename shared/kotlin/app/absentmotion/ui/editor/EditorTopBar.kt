@@ -212,6 +212,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
                     }
                 }
             }
+            TopButton(ChromeIcons.Close, stringResource(R.string.action_close), color, cell.enterFade()) { act { onExit() } }
         } else if (!inPanel) {
             Spacer(Modifier.width(5.dp))
             val parentLabel = stringResource(R.string.structure_link_parent)
