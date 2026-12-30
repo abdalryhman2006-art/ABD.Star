@@ -237,8 +237,9 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
         }
         val hold = if (deskLayout) { { controls = true } } else null
+        val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
         if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu) } }
-        else if (bar) key(state.selectedId) { CapCutToolRow(rows.flatten() + more, hold, controlsMenu) }
+        else if (bar) CapCutToolRow(rows.flatten() + more, hold, controlsMenu, barScroll)
     }
     AiProgressDialog(ai)
 }
@@ -294,8 +295,9 @@ internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
         Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 19f)) { state.playing = false; openPresets(state) },
     )
     val bar = add + (if (still == null) listOf<Tile>() else rows.flatten()) + more
+    val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     Column(modifier.background(Am.Panel)) {
-        key(state.selectedId) { CapCutToolRow(bar, null, controlsMenu) }
+        CapCutToolRow(bar, null, controlsMenu, barScroll)
     }
     AiProgressDialog(ai)
 }
@@ -365,10 +367,10 @@ private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?,
 }
 
 @Composable
-private fun CapCutToolRow(tiles: List<Tile>, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit) {
+private fun CapCutToolRow(tiles: List<Tile>, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit, scroll: androidx.compose.foundation.lazy.LazyListState) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val slot = maxWidth / 8
-        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px)) {
+        val slot = maxWidth / 7.5f
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px), state = scroll) {
             items(tiles.size) { i ->
                 val tile = tiles[i]
                 ToolButton(tile.tool, Modifier.width(slot).fillMaxHeight().padding(horizontal = 2.dp).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null),

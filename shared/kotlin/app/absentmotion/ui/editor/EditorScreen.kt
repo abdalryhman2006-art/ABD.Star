@@ -405,7 +405,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
             val previewRoom = (available - 42.dp - 46.dp - lower).coerceAtLeast(MinPreview)
-            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom, available * 0.465f)
+            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom, maxOf(available * 0.465f, MinPreview))
             val bottomHeight = (available - 42.dp - 46.dp - previewHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
@@ -434,11 +434,10 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
-                    Box(Modifier.weight(1f).fillMaxWidth().onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
+                    if (state.effectBrowserOpen) Box(Modifier.weight(1f).fillMaxWidth().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
+                    else Box(Modifier.weight(1f).fillMaxWidth().onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
                         Box(Modifier.fillMaxWidth().height(((if (beside) wanted else maxOf(wanted, bottomHeight)) - if (panelOpen) 0.dp else BarRoom).coerceAtLeast(120.dp))) {
-                            if (state.effectBrowserOpen) {
-                                Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
-                            } else if (panelOpen) {
+                            if (panelOpen) {
                                 Column(Modifier.fillMaxSize()) {
                                     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.size(36.dp).clickable { closePanel() }, contentAlignment = Alignment.Center) {
