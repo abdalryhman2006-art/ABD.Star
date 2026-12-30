@@ -81,7 +81,7 @@ bool WrapsLayer(const std::string& id) { return TilesLayer(id) || id == "absent.
 bool CroppedBefore(const Layer& layer, float t, size_t before) {
     for (size_t k = 0; k < std::min(before, layer.effects.size()); k++) {
         const LayerEffect& e = layer.effects[k];
-        if (!e.hidden && e.id == "absent.crop" && (e.value("left", t, 0) > 0 || e.value("top", t, 0) > 0 || e.value("right", t, 0) > 0 || e.value("bottom", t, 0) > 0)) return true;
+        if (!e.hidden && e.activeAt(t) && e.id == "absent.crop" && (e.value("left", t, 0) > 0 || e.value("top", t, 0) > 0 || e.value("right", t, 0) > 0 || e.value("bottom", t, 0) > 0)) return true;
     }
     return false;
 }
@@ -104,7 +104,7 @@ bool OpaqueFullCover(const Layer& layer, float t, const SkMatrix& placed, const 
     if (layer.fillType != "color" || layer.fillColor.get(0, t, 1) < 0.999f) return false;
     if (std::any_of(layer.borders.begin(), layer.borders.end(), [](const Edge& e) { return e.enabled; })) return false;
     for (const LayerEffect& e : layer.effects) {
-        if (e.hidden) continue;
+        if (e.hidden || !e.activeAt(t)) continue;
         if (RepeatEffect(e.id) || e.id == "absent.crop" || ParticleEffect(e.id) || DrawingEffect(e.id)) return false;
     }
     return true;
@@ -451,7 +451,7 @@ bool Zooms(const LayerEffect& e, float t, const std::map<std::string, Anim>* def
 bool ZoomsSharp(const Layer& layer, float t, bool small, const std::function<const std::map<std::string, Anim>*(const std::string&)>& defaults) {
     bool any = false;
     for (const LayerEffect& e : layer.effects) {
-        if (e.hidden || (small && (e.id == "absent.motionblur" || e.id == "absent.shutterblur"))) continue;
+        if (e.hidden || !e.activeAt(t) || (small && (e.id == "absent.motionblur" || e.id == "absent.shutterblur"))) continue;
         if (!Zooms(e, t, defaults(e.id))) return false;
         any = true;
     }
@@ -1665,7 +1665,7 @@ Behind ShownBehind(const Layer& layer, float t) {
     const bool plain = (layer.text || layer.kind == "shape") && layer.fillType != "media", lifted = layer.effect(kLift);
     bool read = false, stays = true;
     for (const LayerEffect& e : layer.effects) {
-        if (e.hidden || MotionEffect(e.id)) continue;
+        if (e.hidden || !e.activeAt(t) || MotionEffect(e.id)) continue;
         if (!lifted && (e.id == bones::kId || scenes3d::IsEffect(e.id) || pieces3d::IsEffect(e.id))) return Behind::kMixed;
         const bool own = e.id == "absent.difference" || e.id == "absent.differencematte" || e.id == "absent.displacementmap" || (e.id == kLift && e.value("mix", t, 0) > 0);
         if (own || e.id == kLift || e.id == "absent.glass" || e.id == "absent.liquidglass" || e.id == "absent.ominoglass" || e.id == "absent.magnifybackground" || e.id == "absent.maskblur") {
@@ -2716,7 +2716,7 @@ float EffectRuntime::reach(const Layer& layer, double timeMs) const {
     const float t = layer.localTime(timeMs);
     float most = 0;
     for (const LayerEffect& e : layer.effects) {
-        if (e.hidden || e.id == kLift || e.id == "absent.motionblur" || e.id == "absent.shutterblur" || MotionEffect(e.id)) continue;
+        if (e.hidden || !e.activeAt(t) || e.id == kLift || e.id == "absent.motionblur" || e.id == "absent.shutterblur" || MotionEffect(e.id)) continue;
         const Definition* d = find(e.id);
         if (e.id == "absent.glow") most += GlowExtent([&](const char* name, int i, float fallback) { return Value(e, d ? &d->defaults : nullptr, name, i, t, fallback) * ZoomParam(e.id, name); });
         else if (e.id == "absent.volumetricclouds" || e.id == "absent.pixelsort") continue;
@@ -2992,7 +2992,7 @@ sk_sp<SkImageFilter> EffectRuntime::chain(const Scene& scene, const Layer& layer
     for (size_t k = from >= 0 ? (size_t)from : before >= 0 ? 0 : (size_t)(lift + 1); k < end; k++) {
         const LayerEffect& e = layer.effects[k];
         at = k;
-        if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+        if (e.hidden || !e.activeAt(t) || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
         const Definition* d = find(e.id);
         const auto* defaults = d ? &d->defaults : nullptr;
         if (e.id == kPuppet) {
@@ -4163,7 +4163,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
         std::vector<float> radii(count, INFINITY);
         for (size_t k = count; known && k-- > 0;) {
             const LayerEffect& e = layer.effects[k];
-            if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+            if (e.hidden || !e.activeAt(t) || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
             const Definition* d = find(e.id);
             if (!BuiltIn(e.id) && !(d && d->shader)) continue;
             crops[k] = wanted;
@@ -4269,7 +4269,7 @@ bool EffectRuntime::draw(SkCanvas* canvas, const Scene& scene, const Layer& laye
             preservesAlpha = true;
             for (size_t k = (size_t)(lift + 1); k < layer.effects.size(); k++) {
                 const LayerEffect& e = layer.effects[k];
-                if (e.hidden || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
+                if (e.hidden || !e.activeAt(t) || e.id == kLift || (layer.video && e.id == "absent.datamosh")) continue;
                 const Definition* d = find(e.id);
                 if (!BuiltIn(e.id) && !(d && d->shader)) continue;
                 if (PreservesAlphaId(e.id)) continue;

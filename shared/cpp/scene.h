@@ -108,11 +108,13 @@ struct LayerEffect {
     bool hidden = false, locallyApplied = false, toChildren = false;
     int64_t owner = 0;
     int ownerStart = 0;
+    float startMs = -1, endMs = -1;
     std::vector<Property> props;
     std::shared_ptr<const bool> live;
 
     float value(const char* name, float t, float fallback) const;
     const Property* prop(const char* name) const;
+    bool activeAt(float t) const { return (startMs < 0 || t >= startMs) && (endMs < 0 || t <= endMs); }
 };
 
 struct FreehandStroke {

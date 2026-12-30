@@ -9,6 +9,9 @@ import app.absentmotion.ui.adaptive.deskLayout
 import app.absentmotion.ui.tutorial.tutorialGuard
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
+import app.absentmotion.model.effects
+import app.absentmotion.model.withEffect
+import app.absentmotion.model.withEffectRange
 import app.absentmotion.model.shownName
 import app.absentmotion.model.defaultCameraId
 import androidx.compose.ui.unit.DpSize
@@ -29,6 +32,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -58,6 +63,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -488,6 +494,7 @@ fun Timeline(state: EditorState, modifier: Modifier = Modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { HeaderPictures(view) { drawLifted(view, measurer, styles, eye, eyeOff, locks, outline, facts.pictures, facts.appear.value) } }
         if (view.tracks == null) RowSemantics(view) else TrackSemantics(view)
         TimingStrip(view)
+        if (!deskLayout) EffectBarRows(view, state)
         LockMenu(view)
         MarkSheet(view)
         if (deskLayout) {
@@ -3389,5 +3396,76 @@ private fun DrawScope.drawPlayhead(originX: Float, timecode: String, measurer: T
     for (glyph in glyphs) {
         drawText(glyph, topLeft = Offset(x, (top + bottom - glyph.size.height) / 2))
         x += glyph.multiParagraph.intrinsics.maxIntrinsicWidth
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: TimelineView, state: EditorState) {
+    val layer = state.selectedLayer ?: return
+    val effects = layer.effects
+    if (effects.isEmpty()) return
+    val density = LocalDensity.current
+    val time = view.timeScale()
+    val catalog by state.engine.effects.collectAsState()
+    effects.forEachIndexed { index, effect ->
+        val row = view.rowCount + index
+        val top = view.rowTop(row)
+        if (top + view.rowH < view.rulerH || top > view.size.height) return@forEachIndexed
+        val startMs = effect["fxstart"]?.toFloatOrNull() ?: layer.startTime.toFloat()
+        val endMs = effect["fxend"]?.toFloatOrNull() ?: (layer.endTime + 1f)
+        val left = time.x(startMs)
+        val right = maxOf(time.x(endMs), left + 40f)
+        val start by rememberUpdatedState(startMs)
+        val end by rememberUpdatedState(endMs)
+        fun write(from: Float, to: Float) {
+            val a = from.roundToInt().coerceAtLeast(0)
+            val b = to.roundToInt().coerceAtLeast(a + 100)
+            state.editSelected("fx-range-$index") { it.withEffect(index) { node -> node.withEffectRange(a.toFloat(), b.toFloat()) } }
+        }
+        Box(
+            Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt()) }
+                .size(with(density) { (right - left).toDp() }, with(density) { view.rowH.toDp() })
+                .clip(RoundedCornerShape(6.dp)).background(Am.Accent.copy(alpha = 0.85f))
+                .pointerInput(index) {
+                    var baseStart = 0f
+                    var baseEnd = 0f
+                    var moved = 0f
+                    detectDragGestures(onDragStart = { baseStart = start; baseEnd = end; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
+                        change.consume()
+                        moved += drag.x
+                        write(baseStart + moved / time.pxPerMs, baseEnd + moved / time.pxPerMs)
+                    }
+                },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                catalog.find(effect["id"] ?: "")?.name ?: effect["id"]?.substringAfterLast('.') ?: "",
+                Modifier.padding(horizontal = 18.dp), color = Am.OnAccent, fontSize = 12.sp, maxLines = 1,
+            )
+            Box(
+                Modifier.align(Alignment.CenterStart).width(14.dp).fillMaxHeight().background(Am.OnAccent.copy(alpha = 0.35f))
+                    .pointerInput(index) {
+                        var base = 0f
+                        var moved = 0f
+                        detectDragGestures(onDragStart = { base = start; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
+                            change.consume()
+                            moved += drag.x
+                            write(base + moved / time.pxPerMs, end)
+                        }
+                    },
+            )
+            Box(
+                Modifier.align(Alignment.CenterEnd).width(14.dp).fillMaxHeight().background(Am.OnAccent.copy(alpha = 0.35f))
+                    .pointerInput(index) {
+                        var base = 0f
+                        var moved = 0f
+                        detectDragGestures(onDragStart = { base = end; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
+                            change.consume()
+                            moved += drag.x
+                            write(start, base + moved / time.pxPerMs)
+                        }
+                    },
+            )
+        }
     }
 }

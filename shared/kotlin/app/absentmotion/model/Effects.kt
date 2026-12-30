@@ -64,3 +64,10 @@ val XmlNode.appliesToChildren: Boolean get() = this["applyToChildren"] == "true"
 fun XmlNode.applyingToChildren(on: Boolean): XmlNode = with("applyToChildren", if (on) "true" else null)
 
 fun Scene.hasChildren(layer: Layer): Boolean = layers.any { it.id != layer.id && it.node["parent"]?.toLongOrNull() == layer.id }
+
+val XmlNode.effectStartMs: Float? get() = get("fxstart")?.toFloatOrNull()
+
+val XmlNode.effectEndMs: Float? get() = get("fxend")?.toFloatOrNull()
+
+fun XmlNode.withEffectRange(startMs: Float, endMs: Float): XmlNode =
+    with("fxstart", startMs.toInt().toString()).with("fxend", endMs.toInt().toString())

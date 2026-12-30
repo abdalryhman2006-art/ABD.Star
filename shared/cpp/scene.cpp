@@ -664,6 +664,8 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
             effect.hidden = StrAttr(*c, "hidden") == "true";
             effect.locallyApplied = StrAttr(*c, "locallyApplied") == "true";
             effect.toChildren = StrAttr(*c, "applyToChildren") == "true";
+            if (const char* from = c->attr("fxstart")) effect.startMs = strtof(from, nullptr);
+            if (const char* to = c->attr("fxend")) effect.endMs = strtof(to, nullptr);
             for (const auto& p : c->children) if (p->name == "property") {
                 std::string text = StrAttr(*p, "value");
                 if (!p->attr("value")) {
