@@ -19,8 +19,6 @@ import app.absentmotion.ai.smoothSource
 import app.absentmotion.ai.withSlowmo
 import app.absentmotion.editor.addSplitParts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
@@ -235,7 +233,7 @@ private fun EditorMain(state: EditorState, onExit: () -> Unit) {
             }
         } else {
             if (wide) WideEditorBody(state, onExit, addLibrary) else PhoneEditorBody(state, onExit, addLibrary)
-            if (wide) SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
+            SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
             SlideOver(state.presetsOpen) { PhoneScreen { PresetScreen(state) } }
             SlideOver(state.mediaBrowserOpen) { MediaBrowser(state, addLibrary) }
             SlideOver(state.toolOpen != 0 || state.userTool != null) { PhoneScreen(fillWidth = 720.dp) { EditorTools(state, LocalEditorScope.current) } }
@@ -405,7 +403,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
             val previewRoom = (available - 42.dp - 46.dp - lower).coerceAtLeast(MinPreview)
-            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom, maxOf(available * 0.465f, MinPreview))
+            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
             val bottomHeight = (available - 42.dp - 46.dp - previewHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
@@ -422,37 +420,12 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
                 }
             }
-            val panelOpen = state.effectBrowserOpen || state.presetsOpen || state.mediaBrowserOpen || state.addOpen || state.volumeOpen ||
-                (state.selectedId != null && state.panel != EditorPanel.Tools) || state.drawing is app.absentmotion.editor.PointMode
-            val closePanel: () -> Unit = {
-                state.addOpen = false
-                state.mediaBrowserOpen = false
-                state.presetsOpen = false
-                state.volumeOpen = false
-                state.effectBrowserOpen = false
-                state.panel = EditorPanel.Tools
-            }
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
-                Column(modifier) {
-                    if (state.effectBrowserOpen) Box(Modifier.weight(1f).fillMaxWidth().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
-                    else Box(Modifier.weight(1f).fillMaxWidth().onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
-                        Box(Modifier.fillMaxWidth().height(((if (beside) wanted else maxOf(wanted, bottomHeight)) - if (panelOpen) 0.dp else BarRoom).coerceAtLeast(120.dp))) {
-                            if (panelOpen) {
-                                Column(Modifier.fillMaxSize()) {
-                                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.size(36.dp).clickable { closePanel() }, contentAlignment = Alignment.Center) {
-                                            androidx.compose.material3.Icon(ChromeIcons.CloseThick, stringResource(R.string.action_close), Modifier.size(18.dp), tint = Am.OnDark)
-                                        }
-                                    }
-                                    Box(Modifier.weight(1f).fillMaxWidth()) { LowerPanels(state, addLibrary) }
-                                }
-                            } else {
-                                Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
-                                LowerPanels(state, addLibrary)
-                            }
-                        }
+                Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
+                    Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
+                        Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
+                        LowerPanels(state, addLibrary)
                     }
-                    if (!panelOpen) EditorToolBar(state, Modifier.fillMaxWidth())
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -482,7 +455,6 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 88.dp
-private val BarRoom = 58.dp
 private val MinPreview = 120.dp
 private val MinLower = 140.dp
 private val TypingPreview = 200.dp
@@ -529,7 +501,7 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
                 AddButton(state, Modifier.align(Alignment.BottomEnd).tutorialTarget("add"))
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
-            tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top, bar = top)
+            tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)
             nativeScale -> LayerPanel(state, lower.fillMaxHeight().tutorialTarget("panel"))
             else -> app.absentmotion.ui.editor.panels.PhoneFit((if (tall) lower.fillMaxHeight() else lower.height(PanelHeight)).tutorialTarget("panel")) { LayerPanel(state, Modifier.fillMaxSize()) }
         }

@@ -158,13 +158,11 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.ui.res.stringResource
-import app.absentmotion.editor.addText
-import app.absentmotion.editor.startFreehand
 import app.absentmotion.R
 import app.absentmotion.ui.HoldName
 
 @Composable
-fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false, bar: Boolean = true) {
+fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
     val still = state.selectedId?.let { state.scene.layer(it) }
     var properties by remember(state.selectedId) { mutableStateOf(false) }
     var moving by remember(state.selectedId) { mutableStateOf(false) }
@@ -180,7 +178,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         ElementProperties(state, { properties = false }, modifier)
         return
     }
-    if (side || bar) Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
+    Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px)) {
             SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
             Spacer(Modifier.width(17.px))
@@ -237,98 +235,36 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
         }
         val hold = if (deskLayout) { { controls = true } } else null
-        val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
         if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu) } }
-        else if (bar) CapCutToolRow(rows.flatten() + more, hold, controlsMenu, barScroll)
-    }
-    AiProgressDialog(ai)
-}
-
-@Composable
-internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
-    val still = state.selectedId?.let { state.scene.layer(it) }
-    var properties by remember(state.selectedId) { mutableStateOf(false) }
-    var moving by remember(state.selectedId) { mutableStateOf(false) }
-    var captions by remember(state.selectedId) { mutableStateOf(false) }
-    var controls by remember(state.selectedId) { mutableStateOf(false) }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
-    if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
-    androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false }
-    if (state.loopOpen) still?.let { LoopSheet(state, it) { state.loopOpen = false } }
-    if (properties) {
-        ElementProperties(state, { properties = false }, modifier)
-        return
-    }
-    val kind = still?.kind
-    if (kind == "camera" && moving) state.selectedId?.let { CameraMovesSheet(state, it) { moving = false } }
-    val editorScope = LocalEditorScope.current
-    var shooting by remember { mutableStateOf(false) }
-    val storage = app.absentmotion.platform.rememberStorageAccess()
-    val outside = stringResource(R.string.screenshot_outside)
-    val saved = stringResource(R.string.screenshot_saved)
-    val failed = stringResource(R.string.screenshot_failed)
-    val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(AiAction.Reverse) }) {
-        fun shoot() {
-            shooting = true
-            editorScope.launch {
-                val done = try { state.screenshotFrame(context, editorScope) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false } finally { shooting = false }
-                Toast.makeText(context, if (done) saved else failed, Toast.LENGTH_SHORT).show()
+        else if (more.isEmpty()) TileRows(rows, null, hold, controlsMenu)
+        else key(state.selectedId) {
+            val pages = listOf(rows) + more.chunked(4).chunked(rows.size)
+            val pager = rememberPagerState(state.toolPage.takeIf { it.first == state.selectedId }?.second?.coerceIn(0, pages.lastIndex) ?: 0) { pages.size }
+            androidx.compose.runtime.LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { state.toolPage = state.selectedId to it } }
+            val height = (rows.size * 160 + (rows.size - 1) * 17).px
+            Box {
+                HorizontalPager(pager, Modifier.fillMaxWidth().height(height), pageSpacing = 17.px, verticalAlignment = Alignment.Top,
+                    flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = tween(ToolPageSnapMs, easing = FastOutSlowInEasing))) { page ->
+                    Column { TileRows(pages[page], if (page == 0) null else 4, hold, controlsMenu) }
+                }
+                val at = { pager.currentPage + pager.currentPageOffsetFraction }
+                Box(
+                    Modifier.align(Alignment.TopStart).width(ToolPageEdge).height(height)
+                        .graphicsLayer { alpha = at().coerceIn(0f, 1f) }
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(ToolPageShade, Color.Transparent))),
+                )
+                Box(
+                    Modifier.align(Alignment.TopEnd).width(ToolPageEdge).height(height)
+                        .graphicsLayer { alpha = (pages.lastIndex - at()).coerceIn(0f, 1f) }
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, ToolPageShade))),
+                )
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 14.px, bottom = 14.px), Arrangement.Center) {
+                repeat(pages.size) { i ->
+                    Box(Modifier.padding(horizontal = 4.dp).size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(animatedColor(if (pager.currentPage == i) Am.OnDark else Am.OnDarkDim.copy(alpha = 0.4f))))
+                }
             }
         }
-        if (!state.canScreenshot(state.selected)) Toast.makeText(context, outside, Toast.LENGTH_SHORT).show()
-        else if (storage.ready { shoot() }) shoot()
-    }
-    val controlsMenu: @Composable () -> Unit = {
-        Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
-    }
-    val pick = {
-        if (state.selectedId == null) state.scene.layers.lastOrNull()?.let { state.selectedId = it.id }
-    }
-    val bar = listOf(
-        Tile(Tool(R.string.timeline_cut, PanelIcons.Split, 19f)) { pick(); state.split() },
-        Tile(Tool(R.string.a11y_speed, PanelIcons.Speed, 19f)) { pick(); state.panel = EditorPanel.Speed },
-        Tile(Effects) { pick(); state.effectIndex = -1; state.panel = EditorPanel.Effects },
-        Tile(Tool(R.string.add_quick_text, ChromeIcons.TextTool, 19f)) { state.playing = false; state.addText() },
-        Tile(Tool(R.string.add_tab_audio, AudioIcons.Speaker, 19f)) { state.playing = false; state.recordOpen = true },
-        Tile(Tool(R.string.ai, PanelIcons.Bot, 19f)) { pick(); openEffectBrowser(state, "ai") },
-        Tile(Tool(R.string.color, PanelIcons.Palette, 19f)) { pick(); state.panel = EditorPanel.ColorFill },
-        Tile(Tool(R.string.home_more, ChromeIcons.More, 19f)) { state.playing = false; state.addOpen = true },
-        Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 19f)) { state.playing = false; state.mediaBrowserOpen = true },
-        Tile(Tool(R.string.add_tab_object_asset, ChromeIcons.ObjectTab, 19f)) { state.playing = false; state.addOpen = true },
-        Tile(Tool(R.string.add_quick_freehand_brush, ChromeIcons.Freehand, 19f)) { state.playing = false; state.startFreehand() },
-        Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 19f)) { state.playing = false; openPresets(state) },
-        Tile(Tool(R.string.filters, PanelIcons.Palette, 19f)) { pick(); openEffectBrowser(state, "filters") },
-        Tile(Tool(R.string.a11y_trim_start, PanelIcons.TrimLeft, 19f)) { pick(); state.trimStart() },
-        Tile(Tool(R.string.a11y_trim_end, PanelIcons.TrimRight, 19f)) { pick(); state.trimEnd() },
-        Tile(Tool(R.string.volume_volume, AudioIcons.Speaker, 19f)) { pick(); state.volumeOpen = true },
-        Tile(MoveTransform) { pick(); state.panel = EditorPanel.MoveTransform },
-        Tile(Blending) { pick(); state.panel = EditorPanel.Blending },
-        Tile(ColorFill) { pick(); state.panel = EditorPanel.ColorFill },
-        Tile(BorderShadow) { pick(); state.panel = EditorPanel.BorderShadow },
-        Tile(EditShape) { pick(); state.panel = EditorPanel.EditShape },
-        Tile(EditText) { pick(); state.panel = EditorPanel.EditText },
-        Tile(AdjustText) { pick(); state.panel = EditorPanel.AdjustText },
-        Tile(Crop) { pick(); if (state.selected?.canCrop == true) state.openCrop() },
-        Tile(ReverseTool) { pick(); ai.apply(AiAction.Reverse) },
-        Tile(CaptionTools) { pick(); acts.captions() },
-        Tile(ScreenshotTool) { acts.screenshot() },
-        Tile(BeatMarkersTool) { pick(); state.playing = false; state.beatMarkersOpen = true },
-        Tile(BeatLinkTool) { pick(); state.playing = false; state.beatLinkOpen = true },
-        Tile(LoopTool) { pick(); state.loopOpen = true },
-        Tile(DrawOnLayer) { pick(); if (state.selected?.paintable == true) state.paintOnLayer() },
-        Tile(ThreeDLayer) { pick(); state.selectedId?.let { state.editSelected { layer -> layer.copy(node = layer.node.with("threeD", if (layer.node["threeD"] == "true") null else "true")) } } },
-        Tile(TexturesTool) { pick(); state.panel = EditorPanel.Textures },
-        Tile(PoseTool) { pick(); state.panel = EditorPanel.Pose },
-        Tile(ModelOptions) { pick(); state.panel = EditorPanel.Model },
-        Tile(CameraOptions) { pick(); state.panel = EditorPanel.Camera },
-        Tile(LightOptions) { pick(); state.panel = EditorPanel.Light },
-        Tile(Presets) { openPresets(state) },
-    )
-    val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
-    Column(modifier.background(Am.Panel)) {
-        CapCutToolRow(bar, null, controlsMenu, barScroll)
     }
     AiProgressDialog(ai)
 }
@@ -393,20 +329,6 @@ private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?,
         Row(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(17.px)) {
             for (tile in row) ToolButton(tile.tool, Modifier.weight(1f).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
             if (columns != null) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-}
-
-@Composable
-private fun CapCutToolRow(tiles: List<Tile>, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit, scroll: androidx.compose.foundation.lazy.LazyListState) {
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val slot = maxWidth / 7.5f
-        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px), state = scroll) {
-            items(tiles.size) { i ->
-                val tile = tiles[i]
-                ToolButton(tile.tool, Modifier.width(slot).fillMaxHeight().padding(horizontal = 2.dp).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null),
-                    tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
-            }
         }
     }
 }
