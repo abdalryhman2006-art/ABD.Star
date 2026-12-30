@@ -19,6 +19,8 @@ import app.absentmotion.ai.smoothSource
 import app.absentmotion.ai.withSlowmo
 import app.absentmotion.editor.addSplitParts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
@@ -422,21 +424,36 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val panelOpen = state.effectBrowserOpen || state.presetsOpen || state.mediaBrowserOpen || state.addOpen || state.volumeOpen ||
                 (state.selectedId != null && state.panel != EditorPanel.Tools) || state.drawing is app.absentmotion.editor.PointMode
+            val closePanel: () -> Unit = {
+                state.addOpen = false
+                state.mediaBrowserOpen = false
+                state.presetsOpen = false
+                state.volumeOpen = false
+                state.effectBrowserOpen = false
+                state.panel = EditorPanel.Tools
+            }
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
                     Box(Modifier.weight(1f).fillMaxWidth().onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
-                        Box(Modifier.fillMaxWidth().height(((if (beside) wanted else maxOf(wanted, bottomHeight)) - BarRoom).coerceAtLeast(120.dp))) {
+                        Box(Modifier.fillMaxWidth().height(((if (beside) wanted else maxOf(wanted, bottomHeight)) - if (panelOpen) 0.dp else BarRoom).coerceAtLeast(120.dp))) {
                             if (state.effectBrowserOpen) {
                                 Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
                             } else if (panelOpen) {
-                                Box(Modifier.fillMaxSize()) { LowerPanels(state, addLibrary) }
+                                Column(Modifier.fillMaxSize()) {
+                                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.size(36.dp).clickable { closePanel() }, contentAlignment = Alignment.Center) {
+                                            androidx.compose.material3.Icon(ChromeIcons.CloseThick, stringResource(R.string.action_close), Modifier.size(18.dp), tint = Am.OnDark)
+                                        }
+                                    }
+                                    Box(Modifier.weight(1f).fillMaxWidth()) { LowerPanels(state, addLibrary) }
+                                }
                             } else {
                                 Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
                                 LowerPanels(state, addLibrary)
                             }
                         }
                     }
-                    EditorToolBar(state, Modifier.fillMaxWidth())
+                    if (!panelOpen) EditorToolBar(state, Modifier.fillMaxWidth())
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
