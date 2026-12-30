@@ -123,18 +123,23 @@ fun Scene.mediaName(uri: String): String = (media(uri)?.filename?.takeIf { it.is
 private fun XmlNode.withoutMarksOf(uri: String): XmlNode =
     copy(children = children.filterNot { it.name == "ai" && it["result"] == uri || (it.name == "facepath" || it.name == "stabpath") && it["uri"] == uri }.map { it.withoutMarksOf(uri) })
 
-fun Scene.replaceMedia(old: String, with: MediaDeclaration, dropMarks: Boolean = false): Scene =
-    Scene(node.copy(children = node.children.filterNot { it.name == "media" && it["uri"] == old })
+fun Scene.replaceMedia(old: String, with: MediaDeclaration, dropMarks: Boolean = false): Scene {
+    val oldEnd = media(old)?.duration?.takeIf { it > 0 }?.let { (it / 1000).coerceAtMost(Int.MAX_VALUE.toLong()) }
+    return Scene(node.copy(children = node.children.filterNot { it.name == "media" && it["uri"] == old })
         .let { if (dropMarks) it.withoutMarksOf(old) else it }
         .mapMediaUris { if (it == old) with.uri else it }
-        .let { if (with.type.isEmpty()) it else it.withFillKind(with.uri, with.type.startsWith("video/"), (with.duration / 1000).takeIf { d -> d > 0 }?.coerceAtMost(Int.MAX_VALUE.toLong())) }).withMedia(with)
+        .let { if (with.type.isEmpty()) it else it.withFillKind(with.uri, with.type.startsWith("video/"), (with.duration / 1000).takeIf { d -> d > 0 }?.coerceAtMost(Int.MAX_VALUE.toLong()), oldEnd) }).withMedia(with)
+}
 
-private fun XmlNode.withFillKind(uri: String, video: Boolean, endMs: Long?): XmlNode {
+private fun XmlNode.withFillKind(uri: String, video: Boolean, endMs: Long?, oldEndMs: Long?): XmlNode {
+    val oldOut = this["outTime"]?.toLongOrNull() ?: oldEndMs
     val self = when {
         video && this["fillImage"] == uri -> with("fillImage", null).with("fillVideo", uri).with("inTime", null).with("outTime", endMs?.let { "$it" })
         !video && this["fillVideo"] == uri -> with("fillVideo", null).with("fillImage", uri).with("inTime", null).with("outTime", null)
-        video && endMs != null && this["fillVideo"] == uri && (this["inTime"]?.toLongOrNull() ?: 0L) >= endMs -> with("inTime", null).with("loopIn", null).with("outTime", "$endMs")
+        video && endMs != null && this["fillVideo"] == uri -> with("fillVideo", uri)
+            .let { if ((it["inTime"]?.toLongOrNull() ?: 0L) >= endMs) it.with("inTime", null).with("loopIn", null) else it }
+            .let { if (oldOut != null && endMs < oldOut) it.with("outTime", "$endMs").let { node -> if (node["loop"] == "true") node else node.with("loop", "true").with("loopIn", "0") } else it }
         else -> this
     }
-    return self.copy(children = self.children.map { it.withFillKind(uri, video, endMs) })
+    return self.copy(children = self.children.map { it.withFillKind(uri, video, endMs, oldEndMs) })
 }
