@@ -203,16 +203,8 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
                         }
                         HoldName(exportLabel)
                     }
-                } else {
-                    val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    Box(Modifier.width(64.dp).fillMaxHeight().then(exportTarget).tutorialGuard().clickable(press, null, onClick = export), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(56.dp, 28.dp).pressScale(press).background(Am.Accent, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
-                            Text(exportLabel, color = Am.OnAccent, fontSize = 13.sp, maxLines = 1)
-                        }
-                    }
-                }
+                } else BarButton(ChromeIcons.Share, exportLabel, cell.then(exportTarget), onClick = export)
             }
-            TopButton(ChromeIcons.Close, stringResource(R.string.action_close), color, cell.enterFade()) { act { onExit() } }
         } else if (!inPanel) {
             Spacer(Modifier.width(5.dp))
             val parentLabel = stringResource(R.string.structure_link_parent)
