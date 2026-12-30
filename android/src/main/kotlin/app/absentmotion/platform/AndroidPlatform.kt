@@ -309,14 +309,18 @@ fun ExportBars(dark: Boolean, running: Boolean) {
 }
 internal const val MAX_SHARED_PICTURES = 500
 fun shareExport(context: Context, result: app.absentmotion.export.ExportResult) {
+    if (result.uris.isEmpty()) return
     val many = result.uris.size > 1
     val send = if (many) android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM, ArrayList(result.uris))
         else android.content.Intent(android.content.Intent.ACTION_SEND).putExtra(android.content.Intent.EXTRA_STREAM, result.uris.first())
     send.setType(if (many) "image/*" else result.mime).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    send.clipData = android.content.ClipData.newUri(context.contentResolver, result.where, result.uris.first()).apply {
+        result.uris.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
+    }
     fun tooMany() = Toast.makeText(context, context.getString(R.string.export_share_too_many, result.where), Toast.LENGTH_LONG).show()
     if (many && result.uris.size > MAX_SHARED_PICTURES) return tooMany()
     try {
-        context.startActivity(android.content.Intent.createChooser(send, null))
+        context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.export_share)))
     } catch (e: RuntimeException) {
         if (!many) throw e
         android.util.Log.w("AMShare", "cannot share ${result.uris.size} pictures at once", e)
