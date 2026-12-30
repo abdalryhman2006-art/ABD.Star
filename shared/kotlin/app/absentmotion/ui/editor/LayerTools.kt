@@ -287,16 +287,19 @@ internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
         if (state.selectedId == null) state.scene.layers.lastOrNull()?.let { state.selectedId = it.id }
     }
     val bar = listOf(
-        Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 19f)) { state.playing = false; state.mediaBrowserOpen = true },
+        Tile(Tool(R.string.timeline_cut, PanelIcons.Split, 19f)) { pick(); state.split() },
+        Tile(Tool(R.string.a11y_speed, PanelIcons.Speed, 19f)) { pick(); state.panel = EditorPanel.Speed },
+        Tile(Effects) { pick(); state.effectIndex = -1; state.panel = EditorPanel.Effects },
         Tile(Tool(R.string.add_quick_text, ChromeIcons.TextTool, 19f)) { state.playing = false; state.addText() },
-        Tile(Tool(R.string.add_tab_audio, ChromeIcons.AudioTab, 19f)) { state.playing = false; state.recordOpen = true },
+        Tile(Tool(R.string.add_tab_audio, AudioIcons.Speaker, 19f)) { state.playing = false; state.recordOpen = true },
+        Tile(Tool(R.string.ai, PanelIcons.Bot, 19f)) { pick(); openEffectBrowser(state, "ai") },
+        Tile(Tool(R.string.color, PanelIcons.Palette, 19f)) { pick(); state.panel = EditorPanel.ColorFill },
+        Tile(Tool(R.string.home_more, ChromeIcons.More, 19f)) { state.playing = false; state.addOpen = true },
+        Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 19f)) { state.playing = false; state.mediaBrowserOpen = true },
         Tile(Tool(R.string.add_tab_object_asset, ChromeIcons.ObjectTab, 19f)) { state.playing = false; state.addOpen = true },
         Tile(Tool(R.string.add_quick_freehand_brush, ChromeIcons.Freehand, 19f)) { state.playing = false; state.startFreehand() },
         Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 19f)) { state.playing = false; openPresets(state) },
-        Tile(Effects) { pick(); state.effectIndex = -1; state.panel = EditorPanel.Effects },
         Tile(Tool(R.string.filters, PanelIcons.Palette, 19f)) { pick(); openEffectBrowser(state, "filters") },
-        Tile(Tool(R.string.a11y_speed, PanelIcons.Speed, 19f)) { pick(); state.panel = EditorPanel.Speed },
-        Tile(Tool(R.string.a11y_split, PanelIcons.Split, 19f)) { pick(); state.split() },
         Tile(Tool(R.string.a11y_trim_start, PanelIcons.TrimLeft, 19f)) { pick(); state.trimStart() },
         Tile(Tool(R.string.a11y_trim_end, PanelIcons.TrimRight, 19f)) { pick(); state.trimEnd() },
         Tile(Tool(R.string.volume_volume, AudioIcons.Speaker, 19f)) { pick(); state.volumeOpen = true },
@@ -322,7 +325,6 @@ internal fun EditorToolBar(state: EditorState, modifier: Modifier = Modifier) {
         Tile(CameraOptions) { pick(); state.panel = EditorPanel.Camera },
         Tile(LightOptions) { pick(); state.panel = EditorPanel.Light },
         Tile(Presets) { openPresets(state) },
-        Tile(AiTools) { pick(); openEffectBrowser(state, "ai") },
     )
     val barScroll = androidx.compose.foundation.lazy.rememberLazyListState()
     Column(modifier.background(Am.Panel)) {
