@@ -233,7 +233,7 @@ private fun EditorMain(state: EditorState, onExit: () -> Unit) {
             }
         } else {
             if (wide) WideEditorBody(state, onExit, addLibrary) else PhoneEditorBody(state, onExit, addLibrary)
-            SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
+            if (wide) SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
             SlideOver(state.presetsOpen) { PhoneScreen { PresetScreen(state) } }
             SlideOver(state.mediaBrowserOpen) { MediaBrowser(state, addLibrary) }
             SlideOver(state.toolOpen != 0 || state.userTool != null) { PhoneScreen(fillWidth = 720.dp) { EditorTools(state, LocalEditorScope.current) } }
@@ -423,8 +423,12 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
                 Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
                     Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
-                        Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
-                        LowerPanels(state, addLibrary)
+                        if (state.effectBrowserOpen) {
+                            Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
+                        } else {
+                            Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
+                            LowerPanels(state, addLibrary)
+                        }
                     }
                 }
             }
