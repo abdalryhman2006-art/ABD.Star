@@ -236,35 +236,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         }
         val hold = if (deskLayout) { { controls = true } } else null
         if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu) } }
-        else if (more.isEmpty()) TileRows(rows, null, hold, controlsMenu)
-        else key(state.selectedId) {
-            val pages = listOf(rows) + more.chunked(4).chunked(rows.size)
-            val pager = rememberPagerState(state.toolPage.takeIf { it.first == state.selectedId }?.second?.coerceIn(0, pages.lastIndex) ?: 0) { pages.size }
-            androidx.compose.runtime.LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { state.toolPage = state.selectedId to it } }
-            val height = (rows.size * 160 + (rows.size - 1) * 17).px
-            Box {
-                HorizontalPager(pager, Modifier.fillMaxWidth().height(height), pageSpacing = 17.px, verticalAlignment = Alignment.Top,
-                    flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = tween(ToolPageSnapMs, easing = FastOutSlowInEasing))) { page ->
-                    Column { TileRows(pages[page], if (page == 0) null else 4, hold, controlsMenu) }
-                }
-                val at = { pager.currentPage + pager.currentPageOffsetFraction }
-                Box(
-                    Modifier.align(Alignment.TopStart).width(ToolPageEdge).height(height)
-                        .graphicsLayer { alpha = at().coerceIn(0f, 1f) }
-                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(ToolPageShade, Color.Transparent))),
-                )
-                Box(
-                    Modifier.align(Alignment.TopEnd).width(ToolPageEdge).height(height)
-                        .graphicsLayer { alpha = (pages.lastIndex - at()).coerceIn(0f, 1f) }
-                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, ToolPageShade))),
-                )
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 14.px, bottom = 14.px), Arrangement.Center) {
-                repeat(pages.size) { i ->
-                    Box(Modifier.padding(horizontal = 4.dp).size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(animatedColor(if (pager.currentPage == i) Am.OnDark else Am.OnDarkDim.copy(alpha = 0.4f))))
-                }
-            }
-        }
+        else key(state.selectedId) { CapCutToolRow(rows.flatten() + more, hold, controlsMenu) }
     }
     AiProgressDialog(ai)
 }
@@ -329,6 +301,20 @@ private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?,
         Row(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(17.px)) {
             for (tile in row) ToolButton(tile.tool, Modifier.weight(1f).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
             if (columns != null) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun CapCutToolRow(tiles: List<Tile>, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val slot = maxWidth / 8
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px)) {
+            items(tiles.size) { i ->
+                val tile = tiles[i]
+                ToolButton(tile.tool, Modifier.width(slot).fillMaxHeight().padding(horizontal = 2.dp).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null),
+                    tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
+            }
         }
     }
 }
