@@ -403,7 +403,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
             val previewRoom = (available - 42.dp - 46.dp - lower).coerceAtLeast(MinPreview)
-            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
+            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom, available * 0.465f)
             val bottomHeight = (available - 42.dp - 46.dp - previewHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
