@@ -1186,13 +1186,16 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     }
 
     val tracks: TimelineTracks? get() = tracksState.value
-    val rowCount: Int get() = tracks?.rows?.size ?: layers.size
+    val baseRowCount: Int get() = tracks?.rows?.size ?: layers.size
+    private val hasVideoLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.mediaFill?.video == true } }
+    private val hasAudioLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.kind == "audio" } }
+    val rowCount: Int get() = baseRowCount + (if (hasVideoLayer) 0 else 1) + (if (hasAudioLayer) 0 else 1)
     val allRows: Int get() = rowCount + (state.selectedLayer?.effects?.size ?: 0)
     private var liftRow by mutableIntStateOf(0)
     val liftTarget: Int? get() = liftRow.takeIf { heldTracks != null && it < rowCount }
     val liftedIds: Set<Long> get() = liftId?.let { moveGroupIds + it }.orEmpty()
 
-    fun layersAt(row: Int): List<Layer> = tracks.let { if (it == null) listOfNotNull(layerAt(row)) else it.rows.getOrNull(row)?.layers.orEmpty() }
+    fun layersAt(row: Int): List<Layer> = if (row >= baseRowCount) emptyList() else tracks.let { if (it == null) listOfNotNull(layerAt(row)) else it.rows.getOrNull(row)?.layers.orEmpty() }
 
     fun chosen(id: Long): Boolean = id == state.selectedId || id in MultiSelect.ids
 
@@ -2735,6 +2738,13 @@ internal fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, 
     }
     clipRect(top = view.rulerH) {
         if (rows != null) return@clipRect rows(time)
+        val emptyLine = 1.dp.toPx()
+        for (row in view.visibleRows()) {
+            if (row < view.baseRowCount) continue
+            val top = view.rowTop(row)
+            if (top + view.rowH < view.rulerH || top > size.height) continue
+            drawRect(Am.Line.copy(alpha = 0.7f), Offset(0f, top + view.rowH - emptyLine), Size(size.width, emptyLine))
+        }
         val tracks = view.tracks
         if (tracks != null) drawTracks(view, tracks, time, measurer, styles, eye, eyeOff, locks, outline, appear, part, ::paint)
         else for (row in view.visibleRows()) {

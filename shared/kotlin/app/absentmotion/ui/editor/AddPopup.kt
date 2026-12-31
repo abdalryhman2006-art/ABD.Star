@@ -1,5 +1,6 @@
 package app.absentmotion.ui.editor
 
+import app.absentmotion.ui.editor.panels.px
 import app.absentmotion.ui.editor.panels.textScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -439,45 +440,38 @@ internal fun ProjectToolsPreview(modifier: Modifier = Modifier, grid: @Composabl
     }
 }
 
-internal class StripItem(@StringRes val label: Int, val icon: ImageVector, val active: Boolean = false, val onClick: () -> Unit)
+@Composable
+internal fun generalTiles(state: EditorState): List<Tile> = listOf(
+    Tile(Tool(R.string.add_layer, ChromeIcons.Plus, 18.1f), active = state.addOpen) { state.addOpen = !state.addOpen },
+    Tile(Tool(R.string.add_tab_shape, ChromeIcons.ShapeTab, 18.1f)) { state.addTab = 0; state.addOpen = true },
+    Tile(Tool(R.string.add_tab_media, ChromeIcons.MediaTab, 18.1f)) { state.addTab = 1; state.addOpen = true },
+    Tile(Tool(R.string.add_tab_audio, ChromeIcons.AudioTab, 18.1f)) { state.addTab = 2; state.addOpen = true },
+    Tile(Tool(R.string.add_tab_object_asset, ChromeIcons.ObjectTab, 18.1f)) { state.addTab = 3; state.addOpen = true },
+    Tile(Tool(R.string.add_tab_template, ChromeIcons.TemplateTab, 18.1f)) { state.addTab = 4; state.addOpen = true },
+    Tile(Tool(R.string.add_quick_freehand_brush, ChromeIcons.Freehand, 18.1f)) { state.startFreehand() },
+    Tile(Tool(R.string.add_quick_text, ChromeIcons.TextTool, 18.1f)) { state.addText() },
+    Tile(Tool(R.string.filters, PanelIcons.ColorWheel, 18.1f)) { state.playing = false; state.effectCategory = "filters"; state.effectBrowserOpen = true },
+    Tile(Tool(R.string.layer_tool_effects, PanelIcons.Effects, 18.1f)) { state.playing = false; state.effectCategory = null; state.effectBrowserOpen = true },
+    Tile(Tool(R.string.layer_tool_fill_color, PanelIcons.PaintBucket, 18.1f)) { state.panel = app.absentmotion.editor.EditorPanel.ColorFill },
+    Tile(Tool(R.string.add_quick_captions, ChromeIcons.Captions, 18.1f)) { state.addOpen = false; state.captionsOpen = true },
+    Tile(Tool(R.string.ai, PanelIcons.Bot, 18.1f)) { state.playing = false; state.effectCategory = "ai"; state.effectBrowserOpen = true },
+    Tile(Tool(R.string.add_tab_tools, app.absentmotion.ui.home.HomeIcons.ToolsTab, 18.1f)) { state.addTab = 5; state.addOpen = true },
+)
 
 @Composable
-internal fun EditorToolStrip(state: EditorState, modifier: Modifier = Modifier) {
-    val scroll = androidx.compose.foundation.rememberScrollState()
-    val items = listOf(
-        StripItem(R.string.add_layer, ChromeIcons.Plus, active = state.addOpen) { state.addOpen = !state.addOpen },
-        StripItem(R.string.add_tab_shape, ChromeIcons.ShapeTab) { state.addTab = 0; state.addOpen = true },
-        StripItem(R.string.add_tab_media, ChromeIcons.MediaTab) { state.addTab = 1; state.addOpen = true },
-        StripItem(R.string.add_tab_audio, ChromeIcons.AudioTab) { state.addTab = 2; state.addOpen = true },
-        StripItem(R.string.add_tab_object_asset, ChromeIcons.ObjectTab) { state.addTab = 3; state.addOpen = true },
-        StripItem(R.string.add_tab_template, ChromeIcons.TemplateTab) { state.addTab = 4; state.addOpen = true },
-        StripItem(R.string.add_quick_freehand_brush, ChromeIcons.Freehand) { state.startFreehand() },
-        StripItem(R.string.add_quick_text, ChromeIcons.TextTool) { state.addText() },
-        StripItem(R.string.filters, PanelIcons.ColorWheel) { state.playing = false; state.effectCategory = "filters"; state.effectBrowserOpen = true },
-        StripItem(R.string.layer_tool_effects, PanelIcons.Effects) { state.playing = false; state.effectCategory = null; state.effectBrowserOpen = true },
-        StripItem(R.string.layer_tool_fill_color, PanelIcons.PaintBucket) { state.panel = app.absentmotion.editor.EditorPanel.ColorFill },
-        StripItem(R.string.add_quick_captions, ChromeIcons.Captions) { state.addOpen = false; state.captionsOpen = true },
-        StripItem(R.string.ai, PanelIcons.Bot) { state.playing = false; state.effectCategory = "ai"; state.effectBrowserOpen = true },
-        StripItem(R.string.add_tab_tools, app.absentmotion.ui.home.HomeIcons.ToolsTab) { state.addTab = 5; state.addOpen = true },
-    )
-    Box(modifier.background(Am.PanelInset)) {
-        Row(Modifier.fillMaxSize().horizontalScroll(scroll).padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.forEach { item -> StripCard(item.label, item.icon, item.active, item.onClick) }
+internal fun EditorToolRow(state: EditorState, modifier: Modifier = Modifier) {
+    val still = state.selectedId?.let { state.scene.layer(it) }
+    val clip = clipTiles(state, still, true) + layerTiles(state, still)
+    val general = generalTiles(state)
+    val clipScroll = androidx.compose.foundation.rememberScrollState()
+    val generalScroll = androidx.compose.foundation.rememberScrollState()
+    Column(modifier.background(Am.PanelInset).padding(horizontal = 62.px, vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
+        Text(stringResource(R.string.clip_tools_section), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
+        Row(Modifier.fillMaxWidth().horizontalScroll(clipScroll).height(146.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
+            clip.forEach { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
-    }
-}
-
-@Composable
-private fun StripCard(@StringRes label: Int, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
-    val press = remember { MutableInteractionSource() }
-    Column(
-        Modifier.width(74.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(if (active) Am.Accent.copy(alpha = 0.18f) else Am.Panel)
-            .clickable(press, LocalIndication.current, onClick = onClick).padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = if (active) Am.Accent else Am.OnDark)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(label), Modifier.fillMaxWidth().padding(horizontal = 2.dp), color = Am.OnDarkDim, fontSize = 9.sp, lineHeight = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
+        Row(Modifier.fillMaxWidth().horizontalScroll(generalScroll).height(146.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
+            general.forEach { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
+        }
     }
 }

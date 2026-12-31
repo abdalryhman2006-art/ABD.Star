@@ -180,36 +180,6 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         return
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
-        Row(Modifier.fillMaxWidth().height(107.px)) {
-            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = enabled && still?.speedable == true) { state.panel = EditorPanel.Speed }
-            Spacer(Modifier.width(17.px))
-            Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
-                val clipStart = still?.startTime
-                val clipEnd = still?.endTime
-                val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
-                val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
-                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = enabled) {
-                    state.moveClipEdges(true, true)
-                }
-                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = enabled) {
-                    if (before) state.moveClipEdges(false, true) else state.trimStart()
-                }
-                val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
-                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle, enabled = enabled) {
-                    if (past || before) state.moveClipEdges(past, false) else state.split()
-                }
-                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = enabled) {
-                    state.trimEnd()
-                }
-            }
-            Spacer(Modifier.width(17.px))
-            val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
-            val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
-            val muted = !sound || silent
-            SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
-                enabled = enabled && sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
-        }
-        Spacer(Modifier.height(28.px))
         val kind = still?.kind
         if (kind == "camera" && moving) state.selectedId?.let { CameraMovesSheet(state, it) { moving = false } }
         val editorScope = LocalEditorScope.current
@@ -229,7 +199,9 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             if (!state.canScreenshot(state.selected)) Toast.makeText(context, outside, Toast.LENGTH_SHORT).show()
             else if (storage.ready { shoot() }) shoot()
         }
-        val rows = toolRows(state, still, acts)
+        val base = toolRows(state, still, acts)
+        val clip = clipTiles(state, still, enabled)
+        val rows = listOf(clip + base.first()) + base.drop(1)
         val posable = kind == "model" && app.absentmotion.ui.editor.panels.rememberModelFacts(still)?.bones?.isNotEmpty() == true
         val more = moreTools(state, still, acts, posable, ai.running != null, shooting, rememberToolButtons(state, still))
         val controlsMenu: @Composable () -> Unit = {
@@ -324,13 +296,52 @@ private val SideToolsTop = 57.dp
 private val SideToolsRow = 63.dp
 
 @Composable
+@Composable
+internal fun clipTiles(state: EditorState, still: app.absentmotion.model.Layer?, enabled: Boolean): List<Tile> {
+    val clipStart = still?.startTime
+    val clipEnd = still?.endTime
+    val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
+    val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
+    val sound = still?.let { it.kind == "audio" || it.mediaFill?.video == true } == true
+    val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
+    val muted = !sound || silent
+    return buildList {
+        add(Tile(SpeedTool, enabled = enabled && still?.speedable == true) { state.panel = EditorPanel.Speed })
+        if (past) add(Tile(ExtendEndTool, enabled = enabled) { state.moveClipEdges(true, true) })
+        else add(Tile(if (before) ExtendStartTool else TrimStartTool, enabled = enabled) { if (before) state.moveClipEdges(false, true) else state.trimStart() })
+        add(Tile(if (past) MoveToEndTool else if (before) MoveToStartTool else SplitTool, enabled = enabled) { if (past || before) state.moveClipEdges(past, false) else state.split() })
+        if (!before && !past) add(Tile(TrimEndTool, enabled = enabled) { state.trimEnd() })
+        add(Tile(if (muted) MuteTool else VolumeTool, enabled = enabled && sound) { state.volumeOpen = true })
+    }
+}
+
+@Composable
+internal fun layerTiles(state: EditorState, still: app.absentmotion.model.Layer?): List<Tile> {
+    if (still == null) return emptyList()
+    val kind = still.kind
+    val drawn = still.shape.isEmpty() && !still.isShapeTemplate
+    return buildList {
+        add(Tile(MoveTransform) { state.panel = EditorPanel.MoveTransform })
+        add(Tile(BorderShadow) { state.panel = EditorPanel.BorderShadow })
+        add(Tile(Blending) { state.panel = EditorPanel.Blending })
+        when {
+            kind == "text" -> add(Tile(EditText) { state.panel = EditorPanel.EditText })
+            kind == "drawing" -> add(Tile(EditDrawing) { state.editDrawing() })
+            drawn -> add(Tile(EditPoints) { state.requestPoints(enter = true) })
+            else -> add(Tile(EditShape) { state.panel = EditorPanel.EditShape })
+        }
+        add(Tile(Presets) { openPresets(state) })
+        if (still.mediaFill?.video == true) add(Tile(TrackCamera) { state.playing = false; state.reframeOpen = true })
+    }
+}
+
 private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit, enabled: Boolean = true) {
     val tiles = rows.flatten()
     if (tiles.isEmpty()) return
     if (columns == null) Text(stringResource(R.string.clip_tools_section), Modifier.padding(bottom = 6.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
     val scroll = androidx.compose.foundation.rememberScrollState()
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(14.px)) {
-        for (tile in tiles) ToolButton(tile.tool, Modifier.width(if (deskLayout) 92.dp else 88.px).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), enabled && tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).height(if (deskLayout) 68.dp else 146.px), Arrangement.spacedBy(14.px)) {
+        for (tile in tiles) ToolButton(tile.tool, Modifier.width(if (deskLayout) 92.dp else 208.px).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), enabled && tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
     }
 }
 
@@ -439,6 +450,16 @@ internal val MoveTransform = Tool(R.string.layer_tool_transform, PanelIcons.Move
 private val EditShape = Tool(R.string.layer_tool_shape_options, PanelIcons.EditShape, 16f)
 private val EditText = Tool(R.string.layer_tool_edit_text, TextIcons.Edit, 16f)
 private val TrackCamera = Tool(R.string.reframe_title, PanelIcons.Camera, 18.1f)
+private val SpeedTool = Tool(R.string.a11y_speed, PanelIcons.Speed, 18.1f)
+private val TrimStartTool = Tool(R.string.a11y_trim_start, PanelIcons.TrimLeft, 18.1f)
+private val ExtendStartTool = Tool(R.string.a11y_extend_start, PanelIcons.TrimLeft, 18.1f)
+private val TrimEndTool = Tool(R.string.a11y_trim_end, PanelIcons.TrimRight, 18.1f)
+private val ExtendEndTool = Tool(R.string.a11y_extend_end, PanelIcons.TrimRight, 18.1f)
+private val SplitTool = Tool(R.string.a11y_split, PanelIcons.Split, 18.1f)
+private val MoveToEndTool = Tool(R.string.a11y_move_to_playhead, ChromeIcons.SkipForward, 18.1f)
+private val MoveToStartTool = Tool(R.string.a11y_move_to_playhead, ChromeIcons.SkipBack, 18.1f)
+private val MuteTool = Tool(R.string.volume_volume, PanelIcons.AudioMuted, 18.1f)
+private val VolumeTool = Tool(R.string.volume_volume, AudioIcons.Speaker, 18.1f)
 private val AdjustText = Tool(R.string.adjust_text, TextIcons.Adjust, 18.1f)
 private val ElementPropsButton = Tool(R.string.asset_properties, PanelIcons.EditShape, 16f)
 private val EditPoints = Tool(R.string.layer_tool_edit_points, PanelIcons.EditShape, 16f)
@@ -501,10 +522,10 @@ internal fun ToolButton(tool: Tool, modifier: Modifier, enabled: Boolean = true,
             .then(if (enabled) Modifier.combinedClickable(press, LocalIndication.current, onLongClick = onLongClick, onClick = onClick) else Modifier),
     ) {
         menu?.invoke()
-        PanelIcon(tool.icon, if (active) Am.Accent else Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = (tool.iconY - 12f).dp))
+        PanelIcon(tool.icon, if (active) Am.Accent else Am.OnDark, Modifier.align(Alignment.TopCenter).offset(y = if (deskLayout) (tool.iconY - 12f).dp else 4.dp))
         val scale = textScale
         Text(
-            tool.text ?: stringResource(tool.label), Modifier.align(Alignment.TopCenter).offset(y = 32.dp).fillMaxWidth().height(if (deskLayout) 30.dp else if (scale > 1f) 26.dp else 24.dp).padding(horizontal = if (scale > 1f) 2.dp else 4.dp)
+            tool.text ?: stringResource(tool.label), Modifier.align(Alignment.TopCenter).offset(y = if (deskLayout) 32.dp else 26.dp).fillMaxWidth().height(if (deskLayout) 30.dp else if (scale > 1f) 22.dp else 20.dp).padding(horizontal = if (scale > 1f) 2.dp else 4.dp)
                 .wrapContentHeight(Alignment.CenterVertically),
             color = ToolLabel, fontSize = if (deskLayout) 12.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
             lineHeight = if (scale > 1f) 1.15.em else if (deskLayout) 14.sp else 11.5.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,

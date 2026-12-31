@@ -406,7 +406,6 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 else -> maxOf(lowerPanelHeight(available, wanted), keyboard)
             }
             val scroll = androidx.compose.foundation.rememberScrollState()
-            LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
             val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - EditorStripHeight).coerceAtLeast(MinPreview)
             val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
@@ -433,7 +432,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                             LowerPanels(state, addLibrary)
                         }
                     }
-                    app.absentmotion.ui.editor.EditorToolStrip(state, Modifier.fillMaxWidth().height(EditorStripHeight))
+                    app.absentmotion.ui.editor.EditorToolRow(state, Modifier.fillMaxWidth().height(EditorStripHeight))
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -464,7 +463,7 @@ internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, max
 
 private val EditorBars = 88.dp
 private val PreviewTopGap = 80.dp
-private val EditorStripHeight = 84.dp
+private val EditorStripHeight = 158.dp
 
 internal fun panelFull(base: Modifier, rail: Boolean): Modifier = if (rail) base.fillMaxHeight() else base.fillMaxHeight(PanelShare)
 
