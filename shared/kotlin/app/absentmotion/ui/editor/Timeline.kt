@@ -12,6 +12,8 @@ import app.absentmotion.model.XmlNode
 import app.absentmotion.model.effects
 import app.absentmotion.model.withEffect
 import app.absentmotion.model.withEffectRange
+import app.absentmotion.model.effectStartMs
+import app.absentmotion.model.effectEndMs
 import app.absentmotion.model.shownName
 import app.absentmotion.model.defaultCameraId
 import androidx.compose.ui.unit.DpSize
@@ -495,7 +497,6 @@ fun Timeline(state: EditorState, modifier: Modifier = Modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { HeaderPictures(view) { drawLifted(view, measurer, styles, eye, eyeOff, locks, outline, facts.pictures, facts.appear.value) } }
         if (view.tracks == null) RowSemantics(view) else TrackSemantics(view)
         TimingStrip(view)
-        if (!deskLayout) EffectBarRows(view, state)
         LockMenu(view)
         MarkSheet(view)
         if (deskLayout) {
@@ -1031,6 +1032,7 @@ internal sealed interface Hit {
     data class Locked(val id: Long) : Hit
 
     data class Bar(val id: Long) : Hit
+    data class EffectRow(val row: Int, val layer: Long, val index: Int, val edge: Int) : Hit
     data class Key(val id: Long, val frame: Int) : Hit
     data class Header(val id: Long) : Hit
     data class Grip(val id: Long, val start: Boolean) : Hit
@@ -1039,9 +1041,10 @@ internal sealed interface Hit {
     data class Track(val row: Int) : Hit
 }
 
-internal enum class Drag(val edit: Boolean = false) { Scrub, Scroll, Pan, Pinch, Spent, Select, TrimStart(true), TrimEnd(true), Reorder(true), Lift(true), Key(true) }
+internal enum class Drag(val edit: Boolean = false) { Scrub, Scroll, Pan, Pinch, Spent, Select, TrimStart(true), TrimEnd(true), Reorder(true), Lift(true), Key(true), FxMove(true), FxStart(true), FxEnd(true) }
 
 private const val KEY_MOVE = "keyframe-move"
+private const val MIN_EFFECT_MS = 100f
 private const val MOVE_EDIT = "clip-move"
 
 
@@ -1159,6 +1162,12 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     private var keyMs = 0f
     private var keyLayer: Layer? = null
     private var keyScope: KeyScope? = null
+
+    private var fxLayer = 0L
+    private var fxIndex = -1
+    private var fxStartMs = 0f
+    private var fxEndMs = 0f
+    private var fxShift = 0f
 
     var moveId by mutableStateOf<Long?>(null)
         private set
@@ -1774,6 +1783,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
             return if (at.y >= ReadoutTop.px && abs(at.x - centre) <= ReadoutHalfWidth.px) Hit.Readout else Hit.Ruler
         }
         val row = rowAt(at.y)
+        effectHit(row, at.x)?.let { return it }
         val head = layerAt(row) ?: return Hit.Empty
         val inTrack = tracks != null
         val layer = when {
@@ -1809,6 +1819,25 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         }.let { if (layer.locked && state.sourcePick == null && (it is Hit.Header || it is Hit.Bar || it is Hit.Key || it is Hit.Grip || it is Hit.Handle)) Hit.Locked(layer.id) else it }
     }
 
+    private fun effectHit(row: Int, x: Float): Hit? {
+        val effects = state.selectedLayer?.effects ?: return null
+        val index = row - effectsStart
+        if (index !in effects.indices) return null
+        val layer = state.selectedLayer ?: return null
+        val effect = effects[index]
+        if (x < headerWidth) return Hit.EffectRow(row, layer.id, index, 0)
+        val time = timeScale()
+        val left = time.x(effect.effectStartMs ?: layer.startTime.toFloat())
+        val right = maxOf(time.x(effect.effectEndMs ?: (layer.endTime + 1f)), left + 1f)
+        val zone = min(edgeZone(left, right), GripZone.px)
+        return when {
+            x in left - zone..left + zone -> Hit.EffectRow(row, layer.id, index, -1)
+            x in right - zone..right + zone -> Hit.EffectRow(row, layer.id, index, 1)
+            x in left..right -> Hit.EffectRow(row, layer.id, index, 0)
+            else -> Hit.Empty
+        }
+    }
+
     private fun trackClip(row: Int, x: Float): Layer? {
         val time = timeScale()
         fun gap(layer: Layer) = max(time.x(layer.startTime.toFloat()) - x, x - time.x(layer.endTime + 1f))
@@ -1836,6 +1865,10 @@ internal class TimelineView(val state: EditorState, density: Density, private va
             is Hit.Locked -> state.hint(R.string.layer_locked_hint)
             is Hit.Header -> select(hit.id, toggle = true)
             is Hit.Bar -> select(hit.id, toggle = true)
+            is Hit.EffectRow -> {
+                if (state.selectedId != hit.layer) state.switchLayer(hit.layer)
+                state.effectIndex = hit.index
+            }
             is Hit.Key -> select(hit.id)
             Hit.Readout -> state.toggleBookmark()
             Hit.Empty, Hit.Ruler, is Hit.Row -> state.clearSelection()
@@ -1876,6 +1909,32 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         val shown = snap?.takeIf { it == landed }
         if (shown != null && shown != snapAt) onTick()
         snapAt = shown
+    }
+
+    private fun fxBy(dx: Float, drag: Drag) {
+        val layer = state.scene.layer(fxLayer) ?: return
+        if (layer.effects.getOrNull(fxIndex) == null) return
+        fxShift += dx / timeScale().pxPerMs
+        val low = layer.startTime.toFloat()
+        val high = (layer.endTime + 1f).coerceAtLeast(low + MIN_EFFECT_MS)
+        val start: Float
+        val end: Float
+        when (drag) {
+            Drag.FxStart -> {
+                start = (fxStartMs + fxShift).coerceIn(low, fxEndMs - MIN_EFFECT_MS)
+                end = fxEndMs
+            }
+            Drag.FxEnd -> {
+                start = fxStartMs
+                end = (fxEndMs + fxShift).coerceIn(fxStartMs + MIN_EFFECT_MS, high)
+            }
+            else -> {
+                val span = (fxEndMs - fxStartMs).coerceAtMost(high - low)
+                start = (fxStartMs + fxShift).coerceIn(low, high - span)
+                end = start + span
+            }
+        }
+        state.edit("fx-range-$fxIndex") { scene -> scene.update(fxLayer) { it.withEffect(fxIndex) { node -> node.withEffectRange(start, end) } } }
     }
 
     private fun keyBy(dx: Float) {
@@ -1974,6 +2033,23 @@ internal class TimelineView(val state: EditorState, density: Density, private va
                 heldTracks = tracks
                 if (hit.start) Drag.TrimStart else Drag.TrimEnd
             }
+            hit is Hit.EffectRow && !state.lookOnly -> {
+                val layer = state.scene.layer(hit.layer) ?: return Drag.Spent
+                if (layer.locked) { lockHint = R.string.layer_locked_hint; return Drag.Spent }
+                val effect = layer.effects.getOrNull(hit.index) ?: return Drag.Spent
+                state.playing = false
+                fxLayer = hit.layer
+                fxIndex = hit.index
+                fxStartMs = effect.effectStartMs ?: layer.startTime.toFloat()
+                fxEndMs = effect.effectEndMs ?: (layer.endTime + 1f)
+                fxShift = 0f
+                state.effectIndex = hit.index
+                when (hit.edge) {
+                    -1 -> Drag.FxStart
+                    1 -> Drag.FxEnd
+                    else -> Drag.FxMove
+                }
+            }
             hit is Hit.Handle && !state.lookOnly -> {
                 dragId = hit.id
                 Drag.Reorder
@@ -2003,6 +2079,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
                 autoEdge(at, drag)
             }
             Drag.Key -> keyBy(delta.x)
+            Drag.FxMove, Drag.FxStart, Drag.FxEnd -> fxBy(delta.x, drag)
             Drag.Pinch, Drag.Spent, Drag.Lift, Drag.Select -> Unit
         }
     }
@@ -2764,6 +2841,7 @@ internal fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, 
                 drawText(laid, topLeft = Offset(size.width - laid.size.width - 10.dp.toPx(), top + (view.rowH - laid.size.height) / 2))
             }
         }
+        if (part != RowPart.Fixed && part != RowPart.Moving) drawEffectRows(view, time, measurer, styles)
         val tracks = view.tracks
         if (tracks != null) drawTracks(view, tracks, time, measurer, styles, eye, eyeOff, locks, outline, appear, part, ::paint)
         else for (row in view.visibleRows()) {
@@ -2859,6 +2937,45 @@ private fun DrawScope.drawTracks(view: TimelineView, tracks: TimelineTracks, tim
         val shown = if (clips.all { it.hidden }) eyeOff else eye
         if (deskLayout) drawDeskHeader(view.trackName(row), shown === eyeOff, locked, null, view.trackChosen(row), false, view.rowTop(row), view.headerWidth, shown, lock, measurer, styles)
         else drawHeader(view.rowTop(row), shown, lock, locked, null, MultiSelect.active && view.trackChosen(row))
+    }
+}
+
+private fun DrawScope.drawEffectRows(view: TimelineView, time: TimeScale, measurer: TextMeasurer, styles: TimelineStyles) {
+    val state = view.state
+    val layer = state.selectedLayer ?: return
+    val effects = layer.effects
+    if (effects.isEmpty()) return
+    val catalog = state.engine.effects.value
+    val rowH = view.rowH
+    val inset = BarInset.toPx()
+    val line = 1.dp.toPx()
+    val radius = CornerRadius(BarRadius.toPx())
+    val handle = 9.dp.toPx()
+    val handleColor = Color.White.copy(alpha = 0.3f)
+    for (index in effects.indices) {
+        val row = view.effectsStart + index
+        val top = view.rowTop(row)
+        if (top + rowH < view.rulerH || top > view.rowsEnd) continue
+        drawRect(Am.Line.copy(alpha = 0.7f), Offset(0f, top + rowH - line), Size(size.width, line))
+        val effect = effects[index]
+        val startMs = effect.effectStartMs ?: layer.startTime.toFloat()
+        val endMs = effect.effectEndMs ?: (layer.endTime + 1f)
+        val left = time.x(startMs)
+        val right = maxOf(time.x(endMs), left + line)
+        val barTop = top + inset
+        val barHeight = rowH - 2 * inset
+        val hash = (effect["id"] ?: "").hashCode().let { if (it < 0) -it else it }
+        drawRoundRect(EffectBarColors[hash % EffectBarColors.size], Offset(left, barTop), Size(right - left, barHeight), radius)
+        if (state.effectIndex == index) drawRoundRect(Am.SelectionBorder, Offset(left, barTop), Size(right - left, barHeight), radius, style = Stroke(1.5.dp.toPx()))
+        val name = catalog.find(effect["id"] ?: "")?.name ?: effect["id"]?.substringAfterLast('.') ?: ""
+        if (name.isNotEmpty() && right - left > LabelInset.toPx() * 2) {
+            val text = measurer.measure(name, styles.mediaLabel, maxLines = 1)
+            clipRect(left, barTop, right, barTop + barHeight) {
+                drawText(text, topLeft = Offset(left + LabelInset.toPx(), barTop + (barHeight - text.size.height) / 2))
+            }
+        }
+        drawRoundRect(handleColor, Offset(left, barTop), Size(minOf(handle, (right - left) / 2), barHeight), radius)
+        drawRoundRect(handleColor, Offset(right - minOf(handle, (right - left) / 2), barTop), Size(minOf(handle, (right - left) / 2), barHeight), radius)
     }
 }
 
@@ -3430,78 +3547,5 @@ private fun DrawScope.drawPlayhead(originX: Float, timecode: String, measurer: T
     }
 }
 
-private const val EffectBarGap = 3f
 private val EffectBarColors = listOf(Color(0xFF4CC38A), Color(0xFF4C8DFF), Color(0xFFF2A33C), Color(0xFFB36BFF), Color(0xFFF25F7A), Color(0xFF35C4C4))
 
-@Composable
-private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: TimelineView, state: EditorState) {
-    val layer = state.selectedLayer ?: return
-    val effects = layer.effects
-    if (effects.isEmpty()) return
-    val density = LocalDensity.current
-    val time = view.timeScale()
-    val catalog by state.engine.effects.collectAsState()
-    effects.forEachIndexed { index, effect ->
-        val row = view.effectsStart + index
-        val top = view.rowTop(row)
-        if (top + view.rowH < view.rulerH || top > view.size.height) return@forEachIndexed
-        val startMs = effect["fxstart"]?.toFloatOrNull() ?: layer.startTime.toFloat()
-        val endMs = effect["fxend"]?.toFloatOrNull() ?: (layer.endTime + 1f)
-        val left = time.x(startMs)
-        val right = maxOf(time.x(endMs), left + 40f)
-        val barColor = EffectBarColors[((effect["id"] ?: "").hashCode().let { if (it < 0) -it else it }) % EffectBarColors.size]
-        val start by rememberUpdatedState(startMs)
-        val end by rememberUpdatedState(endMs)
-        fun write(from: Float, to: Float) {
-            val a = from.roundToInt().coerceAtLeast(0)
-            val b = to.roundToInt().coerceAtLeast(a + 100)
-            state.editSelected("fx-range-$index") { it.withEffect(index) { node -> node.withEffectRange(a.toFloat(), b.toFloat()) } }
-        }
-        Box(
-            Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt() + EffectBarGap.roundToInt()) }
-                .size(with(density) { (right - left).toDp() }, with(density) { (view.rowH - EffectBarGap * 2f).toDp() })
-                .clip(RoundedCornerShape(6.dp)).background(barColor.copy(alpha = 0.9f))
-                .pointerInput(index) { detectTapGestures { state.effectIndex = index; state.panel = EditorPanel.Effects } }
-                .pointerInput(index) {
-                    var baseStart = 0f
-                    var baseEnd = 0f
-                    var moved = 0f
-                    detectDragGestures(onDragStart = { baseStart = start; baseEnd = end; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
-                        change.consume()
-                        moved += drag.x
-                        write(baseStart + moved / time.pxPerMs, baseEnd + moved / time.pxPerMs)
-                    }
-                },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                catalog.find(effect["id"] ?: "")?.name ?: effect["id"]?.substringAfterLast('.') ?: "",
-                Modifier.padding(horizontal = 18.dp), color = Color.White, fontSize = 12.sp, maxLines = 1,
-            )
-            Box(
-                Modifier.align(Alignment.CenterStart).width(14.dp).fillMaxHeight().background(Am.OnAccent.copy(alpha = 0.35f))
-                    .pointerInput(index) {
-                        var base = 0f
-                        var moved = 0f
-                        detectDragGestures(onDragStart = { base = start; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
-                            change.consume()
-                            moved += drag.x
-                            write(base + moved / time.pxPerMs, end)
-                        }
-                    },
-            )
-            Box(
-                Modifier.align(Alignment.CenterEnd).width(14.dp).fillMaxHeight().background(Am.OnAccent.copy(alpha = 0.35f))
-                    .pointerInput(index) {
-                        var base = 0f
-                        var moved = 0f
-                        detectDragGestures(onDragStart = { base = end; moved = 0f }, onDragEnd = { state.endGesture() }, onDragCancel = { state.endGesture() }) { change, drag ->
-                            change.consume()
-                            moved += drag.x
-                            write(start, base + moved / time.pxPerMs)
-                        }
-                    },
-            )
-        }
-    }
-}
