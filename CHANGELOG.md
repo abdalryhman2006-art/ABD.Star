@@ -6,6 +6,20 @@ All notable changes to AbsentMotion are listed here, newest first. The format fo
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on
 2026-10-12.
 
+## [1.1.2]
+
+### Added
+- Camera tracking in place of automatic reframe: follow a face, a body, or a box you draw around a hand.
+- Text animation presets for appearing, disappearing and shapes, with Arabic kept joined and animated by word or line.
+- AI tools and auto captions sit in the same tool strip as every other tool.
+
+### Changed
+- The video keeps its own full size and sits lower, with a deliberate stack under it where added layers pile up.
+- One swipeable strip carries every add tool and the plus stays on screen.
+- Effect bars have gaps, a colour each, and open their settings when tapped.
+- A tall panel no longer covers the video.
+- The new project sheet has one studio icon instead of the picture, video and save size chips.
+
 ## [1.1.0]
 
 ### Added

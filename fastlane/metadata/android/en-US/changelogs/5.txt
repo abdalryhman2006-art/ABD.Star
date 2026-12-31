@@ -1,0 +1,5 @@
+The editor puts the video back at its own full size, lower on screen, with a deliberate empty stack under it where added layers pile up and scroll.
+The clip tools and every add tool sit in one swipeable strip of icon cards, and the plus stays on screen at all times.
+Effect bars are separated, coloured, and tapping one opens its settings. A tall panel no longer covers the video.
+Camera tracking follows a face, a body, or a box you draw. Text boxes fit their words, text options open when you leave typing, and Arabic text stays joined with word and line animations.
+The new project sheet has one studio icon instead of the picture, video and save size chips.
