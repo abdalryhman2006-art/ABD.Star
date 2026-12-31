@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "ปรากฏทีละคำ",
+    "disappear-by-word": "หายไปทีละคำ",
     "fade-in-by-word": "เฟดเข้าทีละคำ",
     "pop-in": "ป๊อปเข้า",
     "slide-up-by-letter": "เลื่อนขึ้นทีละตัว",

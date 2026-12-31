@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Kelime Kelime Görün",
+    "disappear-by-word": "Kelime Kelime Kaybol",
     "fade-in-by-word": "Kelime kelime belirme",
     "pop-in": "İçeri patlama",
     "slide-up-by-letter": "Harf harf yukarı kayma",

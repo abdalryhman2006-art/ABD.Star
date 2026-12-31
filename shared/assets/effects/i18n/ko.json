@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "단어별 나타나기",
+    "disappear-by-word": "단어별 사라지기",
     "fade-in-by-word": "단어별 페이드 인",
     "pop-in": "팝 인",
     "slide-up-by-letter": "글자별 위로 슬라이드",

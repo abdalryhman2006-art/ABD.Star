@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Apare cuvânt cu cuvânt",
+    "disappear-by-word": "Dispare cuvânt cu cuvânt",
     "fade-in-by-word": "Apariție pe cuvinte",
     "pop-in": "Apariție săltată",
     "slide-up-by-letter": "Urcare literă cu literă",

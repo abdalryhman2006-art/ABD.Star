@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Поява за словами",
+    "disappear-by-word": "Зникнення за словами",
     "fade-in-by-word": "Поява по словах",
     "pop-in": "Виринання",
     "slide-up-by-letter": "Ковзання вгору по літерах",

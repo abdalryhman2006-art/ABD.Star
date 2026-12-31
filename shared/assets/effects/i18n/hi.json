@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "शब्द के अनुसार प्रकट",
+    "disappear-by-word": "शब्द के अनुसार अदृश्य",
     "fade-in-by-word": "शब्द-दर-शब्द फ़ेड इन",
     "pop-in": "पॉप इन",
     "slide-up-by-letter": "अक्षर-दर-अक्षर स्लाइड अप",

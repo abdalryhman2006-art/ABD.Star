@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Muncul mengikut perkataan",
+    "disappear-by-word": "Hilang mengikut perkataan",
     "fade-in-by-word": "Pudar masuk per perkataan",
     "pop-in": "Pop masuk",
     "slide-up-by-letter": "Luncur naik per huruf",

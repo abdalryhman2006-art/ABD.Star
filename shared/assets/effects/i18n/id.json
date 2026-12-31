@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Muncul per Kata",
+    "disappear-by-word": "Hilang per Kata",
     "fade-in-by-word": "Pudar per kata",
     "pop-in": "Muncul pop",
     "slide-up-by-letter": "Geser naik per huruf",

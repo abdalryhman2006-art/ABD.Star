@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Pojawianie słowo po słowie",
+    "disappear-by-word": "Znikanie słowo po słowie",
     "fade-in-by-word": "Pojawianie słowami",
     "pop-in": "Wyskok",
     "slide-up-by-letter": "Wsuwanie literami od dołu",

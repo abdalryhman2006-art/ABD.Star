@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "単語ごとに表示",
+    "disappear-by-word": "単語ごとに非表示",
     "fade-in-by-word": "単語ごとにフェードイン",
     "pop-in": "ポップイン",
     "slide-up-by-letter": "文字ごとに上へスライド",

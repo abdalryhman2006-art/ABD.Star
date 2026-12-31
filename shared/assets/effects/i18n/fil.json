@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Lumitaw ayon sa salita",
+    "disappear-by-word": "Mawala ayon sa salita",
     "fade-in-by-word": "Fade in bawat salita",
     "pop-in": "Pop in",
     "slide-up-by-letter": "Slide pataas bawat letra",

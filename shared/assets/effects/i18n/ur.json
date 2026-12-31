@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "لفظ کے حساب سے ظاہر",
+    "disappear-by-word": "لفظ کے حساب سے غائب",
     "fade-in-by-word": "لفظ بہ لفظ فیڈ اِن",
     "pop-in": "پاپ اِن",
     "slide-up-by-letter": "حرف بہ حرف اوپر سلائیڈ",

@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "పదం ప్రకారం కనిపించు",
+    "disappear-by-word": "పదం ప్రకారం మాయమవు",
     "fade-in-by-word": "పదాలవారీ ఫేడ్ ఇన్",
     "pop-in": "పాప్ ఇన్",
     "slide-up-by-letter": "అక్షరాలవారీ పైకి స్లైడ్",

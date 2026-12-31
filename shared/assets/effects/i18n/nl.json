@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Per woord verschijnen",
+    "disappear-by-word": "Per woord verdwijnen",
     "fade-in-by-word": "Per woord infaden",
     "pop-in": "Inploppen",
     "slide-up-by-letter": "Per letter omhoog",

@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Xuất hiện theo từ",
+    "disappear-by-word": "Biến mất theo từ",
     "fade-in-by-word": "Mờ dần theo từ",
     "pop-in": "Bật vào",
     "slide-up-by-letter": "Trượt lên theo chữ cái",

@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "نمایان شدن با کلمه",
+    "disappear-by-word": "ناپدید شدن با کلمه",
     "fade-in-by-word": "محو کلمه‌به‌کلمه",
     "pop-in": "پاپ‌این",
     "slide-up-by-letter": "لغزش حرف‌به‌حرف به بالا",

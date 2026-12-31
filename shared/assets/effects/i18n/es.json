@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "Aparecer por palabra",
+    "disappear-by-word": "Desaparecer por palabra",
     "fade-in-by-word": "Entrada por palabra",
     "pop-in": "Aparición",
     "slide-up-by-letter": "Subida por letra",

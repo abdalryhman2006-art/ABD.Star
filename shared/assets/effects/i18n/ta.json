@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "சொல் வாரியாகத் தோன்று",
+    "disappear-by-word": "சொல் வாரியாக மறை",
     "fade-in-by-word": "சொல்வாரி ஃபேட் இன்",
     "pop-in": "பாப் இன்",
     "slide-up-by-letter": "எழுத்துவாரி ஸ்லைடு அப்",

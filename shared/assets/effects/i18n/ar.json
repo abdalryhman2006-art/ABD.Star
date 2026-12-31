@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "ظهور بالكلمة",
+    "disappear-by-word": "اختفاء بالكلمة",
     "fade-in-by-word": "ظهور تدريجي بالكلمة",
     "pop-in": "ظهور مفاجئ",
     "slide-up-by-letter": "انزلاق لأعلى بالحرف",

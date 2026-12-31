@@ -10723,6 +10723,8 @@
     }
    },
    "presets": {
+    "appear-by-word": "逐词出现",
+    "disappear-by-word": "逐词消失",
     "fade-in-by-word": "逐词淡入",
     "pop-in": "弹入",
     "slide-up-by-letter": "逐字上滑",
