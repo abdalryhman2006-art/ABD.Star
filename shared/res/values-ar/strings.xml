@@ -2757,8 +2757,11 @@
     <string name="reframe_target">الهدف</string>
     <string name="reframe_target_face">وجه</string>
     <string name="reframe_target_body">جسم</string>
+    <string name="reframe_target_hands">يدين</string>
     <string name="reframe_target_box">مربع</string>
     <string name="reframe_pick_box">ارسم مربع حول الهدف</string>
+    <string name="reframe_pick_hand">ارسم مربع حول اليد</string>
+    <string name="reframe_hand_hint">يتتبع المربع اللي ترسمه، مو كشف تلقايي لليد.</string>
     <string name="reframe_pick_again">ارسم المربع مرة ثانية</string>
     <string name="tilt_x_rotation">دوران X</string>
     <string name="tilt_y_rotation">دوران Y</string>

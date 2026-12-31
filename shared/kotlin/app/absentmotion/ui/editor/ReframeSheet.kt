@@ -58,7 +58,16 @@ internal fun ReframeSheet(state: EditorState, layer: Layer, onClose: () -> Unit)
         BeatSegmentedRow(ReframeTarget.entries.map { stringResource(it.label) }, state.reframeTarget.coerceIn(0, ReframeTarget.entries.lastIndex), { state.reframeTarget = it })
         if (target.picksBox) {
             Spacer(Modifier.height(8.dp))
-            Action(stringResource(if (box == null) R.string.reframe_pick_box else R.string.reframe_pick_again), Modifier.fillMaxWidth(), enabled = progress == null) { pickReframeBox(state, layer) }
+            val label = when {
+                box != null -> R.string.reframe_pick_again
+                target == ReframeTarget.Hands -> R.string.reframe_pick_hand
+                else -> R.string.reframe_pick_box
+            }
+            Action(stringResource(label), Modifier.fillMaxWidth(), enabled = progress == null) { pickReframeBox(state, layer, target) }
+            if (target == ReframeTarget.Hands) {
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.reframe_hand_hint), color = Am.OnDarkDim, fontSize = 12.sp, lineHeight = 15.sp)
+            }
         }
         Heading(stringResource(R.string.reframe_format))
         BeatSegmentedRow(listOf(stringResource(R.string.reframe_format_project)) + ReframeRatios.map { (a, b) -> "$a:$b" }, ratio, { ratio = it })
@@ -93,13 +102,13 @@ internal fun ReframeSheet(state: EditorState, layer: Layer, onClose: () -> Unit)
     })
 }
 
-private fun pickReframeBox(state: EditorState, layer: Layer) {
+private fun pickReframeBox(state: EditorState, layer: Layer, target: ReframeTarget) {
     state.reframeOpen = false
     state.reframeBox = null
     state.playing = false
     if (state.sampleMs !in layer.startTime..layer.endTime) state.frame = state.scene.firstShownFrame(layer.startTime)
     state.drawing = FaceMode(layer.id, 0, objects = true).apply {
-        message = AppText.get(R.string.object_tracking_drag)
+        message = AppText.get(if (target == ReframeTarget.Hands) R.string.reframe_pick_hand else R.string.object_tracking_drag)
         onBox = { pick ->
             state.reframeBox = layer.id to pick
             state.leaveDrawing()

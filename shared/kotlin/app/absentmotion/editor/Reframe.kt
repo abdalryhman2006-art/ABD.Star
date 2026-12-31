@@ -33,9 +33,9 @@ internal enum class ReframePace(@StringRes val label: Int, val seconds: Float, v
 internal val ReframeRatios = listOf(9 to 16, 4 to 5, 1 to 1, 16 to 9)
 
 internal enum class ReframeTarget(@StringRes val label: Int) {
-    Face(R.string.reframe_target_face), Body(R.string.reframe_target_body), Box(R.string.reframe_target_box);
+    Face(R.string.reframe_target_face), Body(R.string.reframe_target_body), Hands(R.string.reframe_target_hands), Box(R.string.reframe_target_box);
 
-    val picksBox: Boolean get() = this == Box
+    val picksBox: Boolean get() = this == Hands || this == Box
 }
 
 internal fun reframeSize(width: Int, height: Int, ratio: Pair<Int, Int>?): Pair<Int, Int> {
@@ -208,7 +208,7 @@ internal fun Scene.reframed(id: Long, samples: List<ReframeSample>, pts: List<Lo
         val at = when (target) {
             ReframeTarget.Face -> faceCentre(s.faces, last, cropWidth, cropHeight)
             ReframeTarget.Body -> bodyCentre(s.faces, last)
-            ReframeTarget.Box -> s.spot?.let { Pt(it.x, it.y) }
+            ReframeTarget.Hands, ReframeTarget.Box -> s.spot?.let { Pt(it.x, it.y) }
         }
         if (at != null) last = at
         at

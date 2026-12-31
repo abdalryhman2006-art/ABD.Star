@@ -2654,8 +2654,11 @@
     <string name="reframe_target">Target</string>
     <string name="reframe_target_face">Face</string>
     <string name="reframe_target_body">Body</string>
+    <string name="reframe_target_hands">Hands</string>
     <string name="reframe_target_box">Box</string>
     <string name="reframe_pick_box">Draw a box around the subject</string>
+    <string name="reframe_pick_hand">Draw a box around the hand</string>
+    <string name="reframe_hand_hint">It follows the box you draw, not automatic hand detection.</string>
     <string name="reframe_pick_again">Draw the box again</string>
     <string name="tilt_x_rotation">X ROTATION</string>
     <string name="tilt_y_rotation">Y ROTATION</string>
