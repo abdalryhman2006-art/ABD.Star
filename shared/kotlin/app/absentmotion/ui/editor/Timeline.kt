@@ -1187,7 +1187,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
 
     val tracks: TimelineTracks? get() = tracksState.value
     val baseRowCount: Int get() = tracks?.rows?.size ?: layers.size
-    private val hasVideoLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.mediaFill?.video == true } }
+    internal val hasVideoLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.mediaFill?.video == true } }
     private val hasAudioLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.kind == "audio" } }
     val placeholderRows: Int get() = (if (hasVideoLayer) 0 else 1) + (if (hasAudioLayer) 0 else 1)
     val effectsStart: Int get() = baseRowCount
@@ -1197,6 +1197,17 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     private var liftRow by mutableIntStateOf(0)
     val liftTarget: Int? get() = liftRow.takeIf { heldTracks != null && it < rowCount }
     val liftedIds: Set<Long> get() = liftId?.let { moveGroupIds + it }.orEmpty()
+
+    fun placeholderLabel(row: Int): Int? {
+        if (row < placeholdersStart) return null
+        val index = row - placeholdersStart
+        return when {
+            !hasVideoLayer && index == 0 -> R.string.camera_video
+            !hasVideoLayer -> R.string.add_tab_audio
+            index == 0 -> R.string.add_tab_audio
+            else -> null
+        }
+    }
 
     fun layersAt(row: Int): List<Layer> = if (row >= baseRowCount) emptyList() else tracks.let { if (it == null) listOfNotNull(layerAt(row)) else it.rows.getOrNull(row)?.layers.orEmpty() }
 
@@ -2747,6 +2758,10 @@ internal fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, 
             val top = view.rowTop(row)
             if (top + view.rowH < view.rulerH || top > size.height) continue
             drawRect(Am.Line.copy(alpha = 0.7f), Offset(0f, top + view.rowH - emptyLine), Size(size.width, emptyLine))
+            view.placeholderLabel(row)?.let { label ->
+                val laid = measurer.measure(androidx.compose.ui.text.AnnotatedString(AppText.get(label)), style = androidx.compose.ui.text.TextStyle(color = Am.OnDarkDim, fontSize = 12.sp))
+                drawText(laid, topLeft = Offset(size.width - laid.size.width - 10.dp.toPx(), top + (view.rowH - laid.size.height) / 2))
+            }
         }
         val tracks = view.tracks
         if (tracks != null) drawTracks(view, tracks, time, measurer, styles, eye, eyeOff, locks, outline, appear, part, ::paint)

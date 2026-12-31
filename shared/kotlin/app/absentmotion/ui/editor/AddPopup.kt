@@ -491,7 +491,7 @@ internal fun EditorToolRow(state: EditorState, modifier: Modifier = Modifier) {
         else if (storage.ready { shoot() }) shoot()
     }
     val posable = still?.kind == "model" && app.absentmotion.ui.editor.panels.rememberModelFacts(still)?.bones?.isNotEmpty() == true
-    val top = clipTiles(state, still, true) + (if (still == null) emptyList() else toolRows(state, still, acts).flatten())
+    val top = clipTiles(state, still, true) + (if (still == null) emptyList() else toolRows(state, still, acts).flatten().filter { it.tool.label != R.string.layer_tool_fill_color && it.tool.label != R.string.layer_tool_effects })
     val bottom = generalTiles(state) + (if (still == null) emptyList() else moreTools(state, still, acts, posable, ai.running != null, shooting, rememberToolButtons(state, still)))
     Column(modifier.background(Am.PanelInset).padding(vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
         Text(stringResource(R.string.clip_tools_section), Modifier.padding(horizontal = 62.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
