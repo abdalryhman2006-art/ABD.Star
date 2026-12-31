@@ -142,12 +142,12 @@ internal fun DrawScope.drawAiBackdrop(action: AiAction?) {
 @Composable
 internal fun AiTile(action: AiAction, layer: Layer?, tools: AiTools) {
     val reason = action.unavailable(layer)
-    Column(Modifier.width(100.dp).padding(5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(88.dp).padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val press = remember { MutableInteractionSource() }
         Column(Modifier.pressScale(press, TilePress).alpha(if (reason == null) 1f else 0.35f)
             .clickable(press, LocalIndication.current, enabled = reason == null && tools.running == null) { tools.apply(action) }, horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
-                AiBackdrop(Modifier.size(93.dp).clip(RoundedCornerShape(5.dp)), action)
+                AiBackdrop(Modifier.size(80.dp).clip(RoundedCornerShape(12.dp)), action)
                 if (action == AiAction.Enhance && !Tier.has(Feature.AiEnhance)) Icon(ExportIcons.Warning, null, Modifier.align(Alignment.TopEnd).padding(5.dp).size(16.dp), tint = Am.Warning)
             }
             Text(stringResource(action.title), Modifier.fillMaxWidth().height(26.dp).padding(top = 4.dp), color = Am.OnDark, fontSize = 8.sp,

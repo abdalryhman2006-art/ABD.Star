@@ -345,7 +345,7 @@ private fun openPresets(state: EditorState) {
     state.presetsOpen = true
 }
 
-private val ToolShape = RoundedCornerShape(4.dp)
+private val ToolShape = RoundedCornerShape(12.dp)
 private val Square = androidx.compose.foundation.shape.CornerSize(0.dp)
 private val ToolLabel get() = Am.OnDarkDim
 
