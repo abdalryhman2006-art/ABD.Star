@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # ABD.Star: install the debug APK on the booted emulator, open the editor in a few states
-# and photograph each one. Written for the debug build, which carries TestHooks: the "xml"
-# intent extra opens a project from a scene file, "select" picks the layer and "openeffects"
-# opens the effects browser, so no blind tapping is needed to reach those states.
+# and photograph each one. The debug build carries TestHooks: the "xml" intent extra opens a
+# project from a scene file, "select" picks the layer and "openeffects" opens the effects
+# browser, so no blind tapping is needed to reach those states.
 set -uo pipefail
 
 PKG=${PKG:-com.abd.star}
 ACT=${ACT:-app.absentmotion.MainActivity}
+LAUNCHER=${LAUNCHER:-com.android.launcher3}
 APK=${APK:-build/shots/abds-x86_64-debug.apk}
 OUT=${OUT:-build/shots}
-SETTLE=${SETTLE:-9}
+SETTLE=${SETTLE:-12}
 LOG=$OUT/emulator.log
 
 mkdir -p "$OUT"
@@ -23,7 +24,39 @@ shot() {
 dump() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb shell cat /sdcard/ui.xml > "$OUT/ui-$1.xml" 2>>"$LOG"
-  say "ui dump $1"
+}
+
+# centre of the first node carrying this text, on one line, or nothing
+where() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || return 0
+  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys
+xml = sys.stdin.read()
+m = re.search(r"text=\"[^\"]*" + re.escape(sys.argv[1]) + r"[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
+if m:
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+' "$1"
+}
+
+# a slow emulator makes the launcher report that it is not responding, and its dialog covers
+# exactly the timeline. Clear it before every picture.
+clear_dialog() {
+  adb shell am force-stop "$LAUNCHER" >> "$LOG" 2>&1
+  local at
+  at=$(where "responding")
+  if [ -n "$at" ]; then
+    say "an app is not responding, tapping Wait at $at"
+    adb shell input tap $at >> "$LOG" 2>&1
+    sleep 2
+  fi
+  local ok
+  ok=$(where "OK")
+  if [ -n "$ok" ]; then
+    say "dismissing a system dialog at $ok"
+    adb shell input tap $ok >> "$LOG" 2>&1
+    sleep 1
+  fi
 }
 
 alive() {
@@ -36,9 +69,11 @@ push_asset() {
 
 launch() {
   adb shell am force-stop "$PKG" >> "$LOG" 2>&1
+  adb shell am force-stop "$LAUNCHER" >> "$LOG" 2>&1
   sleep 1
   adb shell am start -W -n "$PKG/$ACT" "$@" >> "$LOG" 2>&1
   sleep "$SETTLE"
+  clear_dialog
   alive
 }
 
@@ -54,28 +89,25 @@ done
 adb shell settings put global window_animation_scale 0 >> "$LOG" 2>&1
 adb shell settings put global transition_animation_scale 0 >> "$LOG" 2>&1
 adb shell settings put global animator_duration_scale 0 >> "$LOG" 2>&1
+adb shell settings put global hide_error_dialogs 1 >> "$LOG" 2>&1
 
 # 1. the app as it opens: the project list
 launch
 shot 01-home
-dump 01-home
 
 # 2. one clip on the timeline, selected
 push_asset .github/scripts/shots/clip.xml clip.xml
 launch --es xml "/data/user/0/$PKG/files/clip.xml" --ei select 1
 shot 02-clip
-dump 02-clip
 
 # 3. the same clip with two effects: their bars are rows under the clip
 push_asset .github/scripts/shots/effects.xml effects.xml
 launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1
 shot 03-effects
-dump 03-effects
 
 # 4. the effects library open in the bottom area
 launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1 --ez openeffects true
 shot 04-library
-dump 04-library
 
 # 5. tapping the preview must not hide the tool rows
 launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1
@@ -85,8 +117,8 @@ H=${SIZE##* }
 say "screen ${W}x${H}"
 adb shell input tap $((W / 2)) $((H / 4)) >> "$LOG" 2>&1
 sleep 4
+clear_dialog
 shot 05-tap-preview
-dump 05-tap-preview
 
 # 6. extra taps measured from the screenshots above, one "name x y" per line
 if [ -f .github/scripts/shots/taps.txt ]; then
@@ -96,9 +128,23 @@ if [ -f .github/scripts/shots/taps.txt ]; then
     say "tap $name at $x,$y"
     adb shell input tap "$x" "$y" >> "$LOG" 2>&1
     sleep 3
+    clear_dialog
     shot "$name"
-    dump "$name"
   done < .github/scripts/shots/taps.txt
+fi
+
+# 7. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
+# really move and trim and that the change is stored on the effect
+if [ -f .github/scripts/shots/swipes.txt ]; then
+  while read -r name x1 y1 x2 y2 ms; do
+    [ -n "${name:-}" ] || continue
+    case "$name" in \#*) continue ;; esac
+    say "swipe $name $x1,$y1 -> $x2,$y2 in ${ms:-600}ms"
+    adb shell input swipe "$x1" "$y1" "$x2" "$y2" "${ms:-600}" >> "$LOG" 2>&1
+    sleep 2
+    clear_dialog
+    shot "$name"
+  done < .github/scripts/shots/swipes.txt
 fi
 
 say "logcat tail"
