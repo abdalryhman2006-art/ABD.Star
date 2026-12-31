@@ -408,7 +408,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
-            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - LayerRailHeight).coerceAtLeast(MinPreview)
+            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - LayerRailHeight - EditorStripHeight).coerceAtLeast(MinPreview)
             val previewHeight = minOf((maxWidth - PreviewInset * 2) / sceneAspect, previewRoom)
             val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - LayerRailHeight - EditorStripHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
@@ -550,6 +550,7 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
             MultiSelect.active -> MultiBar(state, lower.height(48.dp))
             state.selectedId == null -> {
                 if (transitionHere && !state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomEnd).padding(bottom = 58.dp).tutorialTarget("transition"), fromEnd = true)
+                LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top, enabled = false)
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
             tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)

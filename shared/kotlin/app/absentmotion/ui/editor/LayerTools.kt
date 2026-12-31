@@ -163,7 +163,7 @@ import app.absentmotion.R
 import app.absentmotion.ui.HoldName
 
 @Composable
-fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false) {
+fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean = false, enabled: Boolean = true) {
     val still = state.selectedId?.let { state.scene.layer(it) }
     var properties by remember(state.selectedId) { mutableStateOf(false) }
     var moving by remember(state.selectedId) { mutableStateOf(false) }
@@ -181,24 +181,24 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     }
     Column(modifier.background(Am.Panel).deskVerticalScroll().padding(start = 62.px, top = 42.px, end = 62.px)) {
         Row(Modifier.fillMaxWidth().height(107.px)) {
-            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = still?.speedable == true) { state.panel = EditorPanel.Speed }
+            SmallTool(PanelIcons.Speed, stringResource(R.string.a11y_speed), Modifier.width(183.px), ToolShape, enabled = enabled && still?.speedable == true) { state.panel = EditorPanel.Speed }
             Spacer(Modifier.width(17.px))
             Row(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(3.px)) {
                 val clipStart = still?.startTime
                 val clipEnd = still?.endTime
                 val past by remember(state, clipEnd) { derivedStateOf { clipEnd != null && state.sampleMs > clipEnd } }
                 val before by remember(state, clipStart) { derivedStateOf { clipStart != null && state.timeMs < clipStart } }
-                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                if (past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_extend_end), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = enabled) {
                     state.moveClipEdges(true, true)
                 }
-                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square)) {
+                if (!past) SmallTool(PanelIcons.TrimLeft, stringResource(if (before) R.string.a11y_extend_start else R.string.a11y_trim_start), Modifier.weight(1f), ToolShape.copy(topEnd = Square, bottomEnd = Square), enabled = enabled) {
                     if (before) state.moveClipEdges(false, true) else state.trimStart()
                 }
                 val middle = if (past || before) ToolShape.copy(topStart = Square, bottomStart = Square) else RoundedCornerShape(0.dp)
-                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle) {
+                SmallTool(if (past) ChromeIcons.SkipForward else if (before) ChromeIcons.SkipBack else PanelIcons.Split, stringResource(if (past || before) R.string.a11y_move_to_playhead else R.string.a11y_split), Modifier.weight(1f).tutorialTarget("tool_split"), middle, enabled = enabled) {
                     if (past || before) state.moveClipEdges(past, false) else state.split()
                 }
-                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square)) {
+                if (!before && !past) SmallTool(PanelIcons.TrimRight, stringResource(R.string.a11y_trim_end), Modifier.weight(1f), ToolShape.copy(topStart = Square, bottomStart = Square), enabled = enabled) {
                     state.trimEnd()
                 }
             }
@@ -207,7 +207,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             val silent by remember(state) { derivedStateOf { (state.selected?.gain ?: 1f) <= 0f } }
             val muted = !sound || silent
             SmallTool(if (muted) PanelIcons.AudioMuted else AudioIcons.Speaker, stringResource(R.string.volume_volume), Modifier.width(183.px).tutorialTarget("tool_volume"), ToolShape,
-                enabled = sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
+                enabled = enabled && sound, iconSize = if (muted) 24.dp else 32.dp) { state.volumeOpen = true }
         }
         Spacer(Modifier.height(28.px))
         val kind = still?.kind
@@ -236,17 +236,17 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
             Presence(controls) { TransformControlsMenu(state) { basic -> controls = false; if (basic != null) state.panel = EditorPanel.MoveTransform } }
         }
         val hold = if (deskLayout) { { controls = true } } else null
-        if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu) } }
-        else if (more.isEmpty()) TileRows(rows, null, hold, controlsMenu)
+        if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu, enabled) } }
+        else if (more.isEmpty()) TileRows(rows, null, hold, controlsMenu, enabled)
         else key(state.selectedId) {
             val pages = listOf(rows) + more.chunked(4).chunked(rows.size)
             val pager = rememberPagerState(state.toolPage.takeIf { it.first == state.selectedId }?.second?.coerceIn(0, pages.lastIndex) ?: 0) { pages.size }
             androidx.compose.runtime.LaunchedEffect(pager) { androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect { state.toolPage = state.selectedId to it } }
-            val height = (rows.size * 160 + (rows.size - 1) * 17).px
+            val height = if (deskLayout) 68.dp else 182.px
             Box {
                 HorizontalPager(pager, Modifier.fillMaxWidth().height(height), pageSpacing = 17.px, verticalAlignment = Alignment.Top,
                     flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = tween(ToolPageSnapMs, easing = FastOutSlowInEasing))) { page ->
-                    Column { TileRows(pages[page], if (page == 0) null else 4, hold, controlsMenu) }
+                    Column { TileRows(pages[page], if (page == 0) null else 4, hold, controlsMenu, enabled) }
                 }
                 val at = { pager.currentPage + pager.currentPageOffsetFraction }
                 Box(
@@ -324,13 +324,13 @@ private val SideToolsTop = 57.dp
 private val SideToolsRow = 63.dp
 
 @Composable
-private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit) {
+private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit, enabled: Boolean = true) {
     val tiles = rows.flatten()
     if (tiles.isEmpty()) return
     if (columns == null) Text(stringResource(R.string.clip_tools_section), Modifier.padding(bottom = 6.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
     val scroll = androidx.compose.foundation.rememberScrollState()
     Row(Modifier.fillMaxWidth().horizontalScroll(scroll).height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(14.px)) {
-        for (tile in tiles) ToolButton(tile.tool, Modifier.width(if (deskLayout) 92.dp else 88.px).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
+        for (tile in tiles) ToolButton(tile.tool, Modifier.width(if (deskLayout) 92.dp else 88.px).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), enabled && tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
     }
 }
 
