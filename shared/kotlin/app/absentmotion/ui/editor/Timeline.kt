@@ -1191,9 +1191,10 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     private val hasAudioLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.kind == "audio" } }
     val placeholderRows: Int get() = (if (hasVideoLayer) 0 else 1) + (if (hasAudioLayer) 0 else 1)
     val effectsStart: Int get() = baseRowCount
-    val placeholdersStart: Int get() = baseRowCount + (state.selectedLayer?.effects?.size ?: 0)
-    val rowCount: Int get() = baseRowCount + placeholderRows
-    val allRows: Int get() = baseRowCount + (state.selectedLayer?.effects?.size ?: 0) + placeholderRows
+    val effectRowCount: Int get() = state.selectedLayer?.effects?.size ?: 0
+    val placeholdersStart: Int get() = baseRowCount + effectRowCount
+    val rowCount: Int get() = baseRowCount + effectRowCount + placeholderRows
+    val allRows: Int get() = rowCount
     private var liftRow by mutableIntStateOf(0)
     val liftTarget: Int? get() = liftRow.takeIf { heldTracks != null && it < rowCount }
     val liftedIds: Set<Long> get() = liftId?.let { moveGroupIds + it }.orEmpty()
@@ -2852,7 +2853,7 @@ private fun DrawScope.drawTracks(view: TimelineView, tracks: TimelineTracks, tim
         paint(row, layer)
     }
     if (part == RowPart.All || part == RowPart.Fixed) for (row in rows) {
-        val clips = tracks.rows[row].layers
+        val clips = tracks.rows.getOrNull(row)?.layers ?: continue
         val locked = clips.all { it.timingLocked }
         val lock = locks[if (!locked) 0 else if (clips.all { it.locked }) 1 else 2]
         val shown = if (clips.all { it.hidden }) eyeOff else eye
