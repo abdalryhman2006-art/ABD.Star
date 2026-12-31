@@ -90,6 +90,10 @@ adb shell settings put global window_animation_scale 0 >> "$LOG" 2>&1
 adb shell settings put global transition_animation_scale 0 >> "$LOG" 2>&1
 adb shell settings put global animator_duration_scale 0 >> "$LOG" 2>&1
 adb shell settings put global hide_error_dialogs 1 >> "$LOG" 2>&1
+SIZE=$(adb shell wm size | tr -d '\r' | awk -F'[: x]+' '{print $(NF-1)" "$NF}')
+W=${SIZE%% *}
+H=${SIZE##* }
+say "screen ${W}x${H}"
 
 # 1. the app as it opens: the project list
 launch
@@ -111,10 +115,6 @@ shot 04-library
 
 # 5. tapping the preview must not hide the tool rows
 launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1
-SIZE=$(adb shell wm size | tr -d '\r' | awk -F'[: x]+' '{print $(NF-1)" "$NF}')
-W=${SIZE%% *}
-H=${SIZE##* }
-say "screen ${W}x${H}"
 adb shell input tap $((W / 2)) $((H / 4)) >> "$LOG" 2>&1
 sleep 4
 clear_dialog
@@ -129,7 +129,41 @@ push_asset testdata/alight/effects-fixture.xml fixture.xml
 launch --es xml "/data/user/0/$PKG/files/fixture.xml" --ei select 1
 shot 07-fixture
 
-# 8. extra taps measured from the screenshots above, one "name x y" per line
+# 8. add two effects through the interface itself: reveal the Effects tile in the tool
+# strip, open the library, tap the first effect twice, then look at the timeline
+launch --es xml "/data/user/0/$PKG/files/clip.xml" --ei select 1
+shot 08-clip-before
+STRIP=$((H - 300))
+for i in 1 2 3; do
+  at=$(where "Effects")
+  [ -n "$at" ] && break
+  say "scrolling the tool strip"
+  adb shell input swipe 950 $STRIP 200 $STRIP 300 >> "$LOG" 2>&1
+  sleep 1
+done
+at=$(where "Effects")
+if [ -n "$at" ]; then
+  say "opening the effects library at $at"
+  adb shell input tap $at >> "$LOG" 2>&1
+  sleep 4
+  clear_dialog
+  shot 09-effects-open
+  dump 09-effects-open
+  for i in 1 2; do
+    card=$(where "Blur")
+    [ -z "$card" ] && card=$(where "Glow")
+    if [ -z "$card" ]; then say "no effect card found"; break; fi
+    say "adding an effect at $card"
+    adb shell input tap $card >> "$LOG" 2>&1
+    sleep 3
+    clear_dialog
+  done
+  shot 10-after-adding
+else
+  say "no Effects tile in the tool strip"
+fi
+
+# 9. extra taps measured from the screenshots above, one "name x y" per line
 if [ -f .github/scripts/shots/taps.txt ]; then
   while read -r name x y; do
     [ -n "${name:-}" ] || continue
@@ -142,7 +176,7 @@ if [ -f .github/scripts/shots/taps.txt ]; then
   done < .github/scripts/shots/taps.txt
 fi
 
-# 9. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
+# 10. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
 # really move and trim and that the change is stored on the effect
 if [ -f .github/scripts/shots/swipes.txt ]; then
   while read -r name x1 y1 x2 y2 ms; do
