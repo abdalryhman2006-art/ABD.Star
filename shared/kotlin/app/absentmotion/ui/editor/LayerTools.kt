@@ -209,6 +209,7 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
         }
         val hold = if (deskLayout) { { controls = true } } else null
         if (side) (rows.flatten() + more).let { tiles -> sideColumns(tiles.size, LocalSideHeight.current).let { TileRows(tiles.chunked(it), it, hold, controlsMenu, enabled) } }
+        else if (!deskLayout) Unit
         else if (more.isEmpty()) TileRows(rows, null, hold, controlsMenu, enabled)
         else key(state.selectedId) {
             val pages = listOf(rows) + more.chunked(4).chunked(rows.size)
