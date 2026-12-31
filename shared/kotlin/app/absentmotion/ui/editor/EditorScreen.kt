@@ -424,15 +424,16 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
                 }
             }
+            val panelOpen = state.addOpen || state.volumeOpen || app.absentmotion.editor.MultiSelect.active || state.drawing != null || state.panel != app.absentmotion.editor.EditorPanel.Tools
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline")) {
                     Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll, enabled = lower < wanted)) {
-                        Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
+                        Box(Modifier.fillMaxWidth().height(if (beside) wanted else (bottomHeight - EditorStripHeight).coerceAtLeast(MinLower))) {
                             Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
                             LowerPanels(state, addLibrary)
                         }
                     }
-                    app.absentmotion.ui.editor.EditorToolRow(state, Modifier.fillMaxWidth().height(EditorStripHeight))
+                    if (!panelOpen) app.absentmotion.ui.editor.EditorToolRow(state, Modifier.fillMaxWidth().height(EditorStripHeight))
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {

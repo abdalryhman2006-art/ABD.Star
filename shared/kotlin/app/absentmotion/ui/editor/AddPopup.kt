@@ -463,12 +463,12 @@ internal fun EditorToolRow(state: EditorState, modifier: Modifier = Modifier) {
     val still = state.selectedId?.let { state.scene.layer(it) }
     val clip = clipTiles(state, still, true) + layerTiles(state, still)
     val general = generalTiles(state)
-    Column(modifier.background(Am.PanelInset).padding(horizontal = 62.px, vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
-        Text(stringResource(R.string.clip_tools_section), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
-        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
+    Column(modifier.background(Am.PanelInset).padding(vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
+        Text(stringResource(R.string.clip_tools_section), Modifier.padding(horizontal = 62.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
             items(clip) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
-        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
             items(general) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
     }
