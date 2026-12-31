@@ -439,13 +439,13 @@ internal fun ProjectToolsPreview(modifier: Modifier = Modifier, grid: @Composabl
     }
 }
 
-internal class StripItem(@StringRes val label: Int, val icon: ImageVector, val onClick: () -> Unit)
+internal class StripItem(@StringRes val label: Int, val icon: ImageVector, val active: Boolean = false, val onClick: () -> Unit)
 
 @Composable
 internal fun EditorToolStrip(state: EditorState, modifier: Modifier = Modifier) {
     val scroll = androidx.compose.foundation.rememberScrollState()
     val items = listOf(
-        StripItem(R.string.add_layer, ChromeIcons.Plus) { state.addOpen = !state.addOpen },
+        StripItem(R.string.add_layer, ChromeIcons.Plus, active = state.addOpen) { state.addOpen = !state.addOpen },
         StripItem(R.string.add_tab_shape, ChromeIcons.ShapeTab) { state.addTab = 0; state.addOpen = true },
         StripItem(R.string.add_tab_media, ChromeIcons.MediaTab) { state.addTab = 1; state.addOpen = true },
         StripItem(R.string.add_tab_audio, ChromeIcons.AudioTab) { state.addTab = 2; state.addOpen = true },
@@ -459,21 +459,21 @@ internal fun EditorToolStrip(state: EditorState, modifier: Modifier = Modifier) 
     )
     Box(modifier.background(Am.PanelInset)) {
         Row(Modifier.fillMaxSize().horizontalScroll(scroll).padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items.forEach { item -> StripCard(item.label, item.icon, onClick = item.onClick) }
+            items.forEach { item -> StripCard(item.label, item.icon, item.active, item.onClick) }
         }
     }
 }
 
 @Composable
-private fun StripCard(@StringRes label: Int, icon: ImageVector, onClick: () -> Unit) {
+private fun StripCard(@StringRes label: Int, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
     val press = remember { MutableInteractionSource() }
     Column(
-        Modifier.width(74.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Am.Panel)
+        Modifier.width(74.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(if (active) Am.Accent.copy(alpha = 0.18f) else Am.Panel)
             .clickable(press, LocalIndication.current, onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = Am.OnDark)
+        Icon(icon, null, Modifier.size(22.dp), tint = if (active) Am.Accent else Am.OnDark)
         Spacer(Modifier.height(4.dp))
         Text(stringResource(label), Modifier.fillMaxWidth().padding(horizontal = 2.dp), color = Am.OnDarkDim, fontSize = 9.sp, lineHeight = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
     }
