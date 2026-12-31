@@ -557,6 +557,8 @@ class EditorState(
 
     var beatLinkOpen by mutableStateOf(false)
     var reframeOpen by mutableStateOf(false)
+    var reframeTarget by mutableIntStateOf(0)
+    internal var reframeBox by mutableStateOf<Pair<Long, ObjectPick>?>(null)
     var midiMarkersOpen by mutableStateOf(false)
     var soundTrackPick by mutableStateOf<SoundTrackPick?>(null)
 

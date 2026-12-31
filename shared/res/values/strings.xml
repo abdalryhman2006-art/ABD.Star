@@ -2642,7 +2642,7 @@
     <string name="model_param_ambient_light">Ambient Light</string>
     <string name="model_param_light_intensity">Light Intensity</string>
     <string name="model_real_materials">Realistic materials</string>
-    <string name="reframe_title">Auto reframe</string>
+    <string name="reframe_title">Camera tracking</string>
     <string name="reframe_looking">Finding the subject %1$s</string>
     <string name="reframe_format">Format</string>
     <string name="reframe_format_project">Project</string>
@@ -2651,6 +2651,12 @@
     <string name="reframe_normal">Normal</string>
     <string name="reframe_quick">Quick</string>
     <string name="reframe_zoom">Zoom</string>
+    <string name="reframe_target">Target</string>
+    <string name="reframe_target_face">Face</string>
+    <string name="reframe_target_body">Body</string>
+    <string name="reframe_target_box">Box</string>
+    <string name="reframe_pick_box">Draw a box around the subject</string>
+    <string name="reframe_pick_again">Draw the box again</string>
     <string name="tilt_x_rotation">X ROTATION</string>
     <string name="tilt_y_rotation">Y ROTATION</string>
     <string name="tilt_z_rotation">Z ROTATION</string>
