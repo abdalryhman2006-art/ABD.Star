@@ -470,6 +470,10 @@ private val PreviewInset = 14.dp
 private val LayerRailHeight = 96.dp
 private val EditorStripHeight = 84.dp
 
+internal fun panelFull(base: Modifier, rail: Boolean): Modifier = if (rail) base.fillMaxHeight() else base.fillMaxHeight(PanelShare)
+
+private const val PanelShare = 0.55f
+
 @Composable
 private fun LayerRail(state: EditorState, modifier: Modifier = Modifier) {
     val layers = state.scene.layers
@@ -549,8 +553,8 @@ internal fun LowerPanels(state: EditorState, addLibrary: AddLibrary, top: Boolea
             }
             state.volumeOpen && tools -> key(state.selectedId) { app.absentmotion.ui.editor.panels.PhoneFit(lower.height(PanelHeight).tutorialTarget("panel")) { VolumePanel(state, Modifier.fillMaxSize()) } }
             tools -> LayerTools(state, (if (top) lower else lower.height(PanelHeight)).tutorialTarget("tools"), side = top)
-            nativeScale -> LayerPanel(state, lower.fillMaxHeight().tutorialTarget("panel"))
-            else -> app.absentmotion.ui.editor.panels.PhoneFit((if (tall) lower.fillMaxHeight() else lower.height(PanelHeight)).tutorialTarget("panel")) { LayerPanel(state, Modifier.fillMaxSize()) }
+            nativeScale -> LayerPanel(state, panelFull(lower, rail).tutorialTarget("panel"))
+            else -> app.absentmotion.ui.editor.panels.PhoneFit((if (tall) panelFull(lower, rail) else lower.height(PanelHeight)).tutorialTarget("panel")) { LayerPanel(state, Modifier.fillMaxSize()) }
         }
     }
     Swap(state.keypad, Modifier.fillMaxSize(), rise = 0.dp) {
