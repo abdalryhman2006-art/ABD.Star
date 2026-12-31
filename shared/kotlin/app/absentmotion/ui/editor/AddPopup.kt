@@ -60,6 +60,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -461,15 +463,43 @@ internal fun generalTiles(state: EditorState): List<Tile> = listOf(
 @Composable
 internal fun EditorToolRow(state: EditorState, modifier: Modifier = Modifier) {
     val still = state.selectedId?.let { state.scene.layer(it) }
-    val clip = clipTiles(state, still, true) + layerTiles(state, still)
-    val general = generalTiles(state)
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
+    var properties by remember(state.selectedId) { mutableStateOf(false) }
+    var moving by remember(state.selectedId) { mutableStateOf(false) }
+    var captions by remember(state.selectedId) { mutableStateOf(false) }
+    var shooting by remember { mutableStateOf(false) }
+    if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
+    if (properties) ElementProperties(state, { properties = false }, Modifier.fillMaxSize())
+    if (moving) state.selectedId?.let { CameraMovesSheet(state, it) { moving = false } }
+    if (state.loopOpen) state.selectedLayer?.let { LoopSheet(state, it) { state.loopOpen = false } }
+    val editorScope = LocalEditorScope.current
+    val storage = app.absentmotion.platform.rememberStorageAccess()
+    val outside = stringResource(R.string.screenshot_outside)
+    val saved = stringResource(R.string.screenshot_saved)
+    val failed = stringResource(R.string.screenshot_failed)
+    val acts = TileActs({ properties = true }, { moving = true }, { captions = true }, { ai.apply(app.absentmotion.ai.AiAction.Reverse) }) {
+        fun shoot() {
+            shooting = true
+            editorScope.launch {
+                val done = try { state.screenshotFrame(context, editorScope) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false } finally { shooting = false }
+                android.widget.Toast.makeText(context, if (done) saved else failed, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (!state.canScreenshot(state.selected)) android.widget.Toast.makeText(context, outside, android.widget.Toast.LENGTH_SHORT).show()
+        else if (storage.ready { shoot() }) shoot()
+    }
+    val posable = still?.kind == "model" && app.absentmotion.ui.editor.panels.rememberModelFacts(still)?.bones?.isNotEmpty() == true
+    val top = clipTiles(state, still, true) + (if (still == null) emptyList() else toolRows(state, still, acts).flatten())
+    val bottom = generalTiles(state) + (if (still == null) emptyList() else moreTools(state, still, acts, posable, ai.running != null, shooting, rememberToolButtons(state, still)))
     Column(modifier.background(Am.PanelInset).padding(vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
         Text(stringResource(R.string.clip_tools_section), Modifier.padding(horizontal = 62.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
-            items(clip) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
+            items(top) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
-            items(general) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
+            items(bottom) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
     }
 }

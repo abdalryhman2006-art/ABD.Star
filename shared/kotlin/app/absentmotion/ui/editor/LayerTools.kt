@@ -172,6 +172,10 @@ fun LayerTools(state: EditorState, modifier: Modifier = Modifier, side: Boolean 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ai = remember(state, context, scope) { app.absentmotion.ai.AiTools(context.applicationContext, state, scope) }
+    if (!deskLayout && !side) {
+        AiProgressDialog(ai)
+        return
+    }
     if (captions) CaptionsSheet(state, clipId = state.selectedId) { captions = false }
     androidx.compose.runtime.LaunchedEffect(state.selectedId) { state.loopOpen = false }
     if (state.loopOpen) still?.let { LoopSheet(state, it) { state.loopOpen = false } }
