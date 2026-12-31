@@ -182,6 +182,43 @@
      ]
     ]
    }
+  },
+  {
+   "name": "Appear by Word",
+   "params": {
+    "unit": 1,
+    "appearance": 1,
+    "softness": 1.5,
+    "progress": [
+     [
+      0,
+      0
+     ],
+     [
+      1.5,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Disappear by Word",
+   "params": {
+    "unit": 1,
+    "appearance": 1,
+    "softness": 1.5,
+    "start": [
+     [
+      0,
+      0
+     ],
+     [
+      1.5,
+      1
+     ]
+    ],
+    "progress": 1
+   }
   }
  ]
 }

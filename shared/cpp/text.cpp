@@ -704,6 +704,17 @@ uint64_t Seed(const Layer& l, const LayerEffect& e, float t) {
     return textanim::Mix((uint64_t)l.id ^ textanim::Mix((uint64_t)std::llround((double)e.value("seed", t, 1) * 1000)));
 }
 
+// Scripts that join their letters: one component of the animation must always be a whole
+// connected word, or the joins split apart while the text is moving.
+bool Joining(const std::string& text) {
+    for (uint32_t c : textanim::CodePoints(text)) {
+        if ((c >= 0x0600 && c <= 0x06FF) || (c >= 0x0700 && c <= 0x077F) || (c >= 0x08A0 && c <= 0x08FF) || (c >= 0x0900 && c <= 0x0DFF) ||
+            (c >= 0x0E00 && c <= 0x0EFF) || (c >= 0x0F00 && c <= 0x0FFF) || (c >= 0x1000 && c <= 0x109F) || (c >= 0x1780 && c <= 0x17FF) ||
+            (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) return true;
+    }
+    return false;
+}
+
 std::string Shown(const Layer& l, float t, int fps, std::string text, bool* tabular) {
     const double begin = textanim::FrameMs(l.startTime, fps);
     const double now = textanim::FrameMs(l.startTime + (double)t * std::max(0, l.endTime - l.startTime), fps);
@@ -718,7 +729,7 @@ std::string Shown(const Layer& l, float t, int fps, std::string text, bool* tabu
             const double clock = Choice(e, "source", t, 0, 1) == 1 ? now / 1000.0 : local;
             text = textanim::FormatTimecode(clock * e.value("speed", t, 1) + e.value("offset", t, 0), fps, Choice(e, "format", t, 0, 6));
             *tabular = true;
-        } else if (e.id == "absent.textprogress" && e.value("style", t, 0) >= 0.5f) {
+        } else if (e.id == "absent.textprogress" && e.value("style", t, 0) >= 0.5f && !Joining(text)) {
             const textanim::Segments parts = textanim::Split(text);
             const int n = parts.characters;
             const int from = std::clamp((int)std::lround(e.value("start", t, 0) * n), 0, n);
@@ -891,6 +902,18 @@ void Type(const LayerEffect& e, float t, float seconds, const std::string& shown
     if (e.value("reveal", t, 1) < 0.5f) return;
     const std::vector<float> at = textanim::TypeTimes(shown, e.value("speed", 0, 30), e.value("pause", 0, 0.25f));
     const float now = seconds - e.value("delay", 0, 0) + 1e-4f;
+    if (Joining(shown)) {
+        std::vector<float> word(seg.words, -INFINITY);
+        for (size_t b = 0; b < seg.character.size() && b < seg.word.size(); b++) {
+            const int c = seg.character[b], w = seg.word[b];
+            if (c >= 0 && c < (int)at.size() && w >= 0 && w < (int)word.size()) word[w] = std::max(word[w], at[c]);
+        }
+        for (Glyph& g : *glyphs) {
+            const int w = g.offset >= 0 && g.offset < (int)seg.word.size() ? seg.word[g.offset] : -1;
+            if (w >= 0 && w < (int)word.size() && word[w] > now) g.alpha = 0;
+        }
+        return;
+    }
     for (Glyph& g : *glyphs) {
         const int c = g.offset >= 0 && g.offset < (int)seg.character.size() ? seg.character[g.offset] : -1;
         if (c >= 0 && c < (int)at.size() && at[c] > now) g.alpha = 0;
@@ -898,6 +921,7 @@ void Type(const LayerEffect& e, float t, float seconds, const std::string& shown
 }
 
 void Apply(const Layer& l, float t, float seconds, const std::string& shown, const textanim::Segments& seg, std::vector<Glyph>* glyphs) {
+    const bool joining = Joining(shown);
     const LayerEffect* blips = nullptr;
     for (const LayerEffect& e : l.effects) {
         if (!e.hidden && e.id == "absent.textblips") blips = &e;
@@ -908,10 +932,12 @@ void Apply(const Layer& l, float t, float seconds, const std::string& shown, con
             continue;
         }
         const bool progress = e.id == "absent.textprogress", shake = e.id == "absent.textshake";
-        if (e.hidden || (!progress && !shake && e.id != "absent.texttransform") || (progress && e.value("style", t, 0) >= 0.5f)) continue;
+        if (e.hidden || (!progress && !shake && e.id != "absent.texttransform") || (progress && !joining && e.value("style", t, 0) >= 0.5f)) continue;
         int count = 0, steps = 0;
         const bool alight = !progress && !shake && Choice(e, "version", t, 0, 1) == 1;
-        const std::vector<int> unit = Units(*glyphs, seg, Choice(e, "unit", t, 0, 3), alight, &count);
+        // Arabic and the other joining scripts animate whole words: never single letters.
+        const int kind = joining && Choice(e, "unit", t, 0, 3) == 0 ? 1 : Choice(e, "unit", t, 0, 3);
+        const std::vector<int> unit = Units(*glyphs, seg, kind, alight, &count);
         const int direction = progress ? Choice(e, "direction", t, 0, 3)
                                        : e.value("randomOrder", t, 0) >= 0.5f ? textanim::kRandom : textanim::kFromStart;
         std::vector<int> rank = textanim::Ranks(count, direction, Seed(l, e, t), &steps);
