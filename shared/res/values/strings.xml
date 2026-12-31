@@ -1759,6 +1759,17 @@
     <string name="structure_distribute_vertical">Distribute vertically</string>
     <string name="structure_distribute_horizontal">Distribute horizontally</string>
     <string name="text_alignment">Alignment</string>
+    <string name="text_options">Text options</string>
+    <string name="text_effects">Text effects</string>
+    <string name="text_effect_appear">Appear</string>
+    <string name="text_effect_disappear">Disappear</string>
+    <string name="text_effect_shapes">Shapes</string>
+    <string name="text_effect_typing">Typing</string>
+    <string name="text_effect_shake">Shake</string>
+    <string name="text_effect_scramble">Scramble</string>
+    <string name="text_effect_path">On a path</string>
+    <string name="text_effect_count">Counter</string>
+    <string name="text_effect_time">Timecode</string>
     <string name="track_track">Track</string>
     <string name="track_position">Position</string>
     <string name="track_position_rotation_scale">Position, Rotation &amp; Scale</string>

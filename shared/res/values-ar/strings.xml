@@ -1826,6 +1826,17 @@
     <string name="structure_distribute_vertical">توزيع عمودي</string>
     <string name="structure_distribute_horizontal">توزيع أفقي</string>
     <string name="text_alignment">المحاذاة</string>
+    <string name="text_options">خيارات النص</string>
+    <string name="text_effects">مؤثرات النص</string>
+    <string name="text_effect_appear">ظهور</string>
+    <string name="text_effect_disappear">اختفاء</string>
+    <string name="text_effect_shapes">أشكال</string>
+    <string name="text_effect_typing">كتابة</string>
+    <string name="text_effect_shake">اهتزاز</string>
+    <string name="text_effect_scramble">خلط</string>
+    <string name="text_effect_path">على مسار</string>
+    <string name="text_effect_count">عدّاد</string>
+    <string name="text_effect_time">توقيت</string>
     <string name="track_track">تتبع</string>
     <string name="track_position">الموضع</string>
     <string name="track_position_rotation_scale">الموضع والتدوير والتحجيم</string>
