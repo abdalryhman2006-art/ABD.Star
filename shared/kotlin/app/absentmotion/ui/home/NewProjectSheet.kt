@@ -805,13 +805,6 @@ internal fun SavedSizeStrip(form: Form, settings: AppSettings, chips: Boolean, o
         Modifier.padding(top = 12.dp).fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            Modifier.height(44.dp * textScale).clip(FieldShape).border(1.dp, Am.Navy, FieldShape).clickable {
-                form.commitSides()
-                naming = null to ""
-            }.padding(horizontal = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) { Text(stringResource(R.string.newproject_save_size_chip), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
         if (chips) settings.savedSizes.forEach { size ->
             var menu by remember { mutableStateOf(false) }
             Box {
@@ -877,56 +870,46 @@ internal fun SizeNameDialog(title: String, initial: String, dark: Boolean, onDis
     )
 }
 
+private fun studioMediaSize(context: android.content.Context, uri: app.absentmotion.platform.Uri): Pair<Int, Int>? {
+    val type = context.contentResolver.getType(uri)
+    if (type?.startsWith("video") == true) return runCatching {
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            fun meta(key: Int) = retriever.extractMetadata(key)?.toIntOrNull() ?: 0
+            val w = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+            val h = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+            val rotation = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+            if (rotation == 90 || rotation == 270) h to w else w to h
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }.getOrNull()?.takeIf { it.first > 0 && it.second > 0 }
+    return runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeStream(input, null, bounds)
+            (bounds.outWidth to bounds.outHeight).takeIf { it.first > 0 && it.second > 0 }
+        }
+    }.getOrNull()
+}
+
 @Composable
 internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44.dp, shape: androidx.compose.ui.graphics.Shape = FieldShape) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val picker = app.absentmotion.platform.rememberMediaPicker(imageOnly = true) { uri ->
+    val picker = app.absentmotion.platform.rememberMediaPicker { uri ->
         if (uri == null) return@rememberMediaPicker
         scope.launch {
-            val size = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        android.graphics.BitmapFactory.decodeStream(input, null, bounds)
-                        (bounds.outWidth to bounds.outHeight).takeIf { it.first > 0 && it.second > 0 }
-                    }
-                }.getOrNull()
-            }
+            val size = withContext(Dispatchers.IO) { runCatching { studioMediaSize(context, uri) }.getOrNull() }
             if (size == null) Toast.makeText(context, context.getString(R.string.newproject_image_unreadable), Toast.LENGTH_LONG).show()
             else form.fromImage(uri, size.first, size.second)
         }
     }
     Box(
-        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { picker.launch() }.padding(horizontal = 14.dp),
+        Modifier.size(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { picker.launch() },
         contentAlignment = Alignment.Center,
-    ) { Text(stringResource(R.string.newproject_from_image), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
-    val videoPicker = app.absentmotion.platform.rememberMediaPicker(videoOnly = true) { uri ->
-        if (uri == null) return@rememberMediaPicker
-        scope.launch {
-            val size = withContext(Dispatchers.IO) {
-                runCatching {
-                    val retriever = android.media.MediaMetadataRetriever()
-                    try {
-                        retriever.setDataSource(context, uri)
-                        fun meta(key: Int) = retriever.extractMetadata(key)?.toIntOrNull() ?: 0
-                        val w = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-                        val h = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-                        val rotation = meta(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
-                        if (rotation == 90 || rotation == 270) h to w else w to h
-                    } finally {
-                        runCatching { retriever.release() }
-                    }
-                }.getOrNull()?.takeIf { it.first > 0 && it.second > 0 }
-            }
-            if (size == null) Toast.makeText(context, context.getString(R.string.newproject_video_unreadable), Toast.LENGTH_LONG).show()
-            else form.fromImage(uri, size.first, size.second)
-        }
-    }
-    Box(
-        Modifier.height(height).clip(shape).border(1.dp, Am.Navy, shape).clickable { videoPicker.launch() }.padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(stringResource(R.string.newproject_from_video), color = Am.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+    ) { androidx.compose.material3.Icon(app.absentmotion.ui.editor.ChromeIcons.MediaTab, stringResource(R.string.studio_open), Modifier.size(22.dp), tint = Am.Navy) }
     if (form.image != null && !form.element) Row(
         Modifier.height(height).clip(shape).background(if (form.addImage) Am.Navy else Am.Card).clickable { form.addImage = !form.addImage }.padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
