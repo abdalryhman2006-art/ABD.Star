@@ -5,8 +5,15 @@
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <fillColor value="#ff4c8dff" />
+    <effect id="absent.blur" hidden="false" locallyApplied="true" fxstart="500" fxend="2000">
+      <property name="radius" type="float" value="12.000000" />
+    </effect>
+    <effect id="absent.warmglow" hidden="false" locallyApplied="true" fxstart="1000" fxend="3500">
+      <property name="blur" type="float" value="24.000000" />
+      <property name="brightness" type="float" value="0.500000" />
+      <property name="color" type="color" value="#ffff5566" />
+      <property name="opacity" type="float" value="1.000000" />
+    </effect>
     <property name="size" type="vec2" value="540.000000,960.000000" />
-    <effect id="absent.blur" locallyApplied="true" fxstart="500" fxend="2000" />
-    <effect id="absent.warmglow" locallyApplied="true" fxstart="1000" fxend="3500" />
   </shape>
 </scene>

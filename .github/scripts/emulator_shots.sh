@@ -120,7 +120,16 @@ sleep 4
 clear_dialog
 shot 05-tap-preview
 
-# 6. extra taps measured from the screenshots above, one "name x y" per line
+# 6. the effects panel for the first effect: proves the scene really carries two effects
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1 --ei effect 0
+shot 06-effect-panel
+
+# 7. a project the repository already uses in its own tests, with effects on every shape
+push_asset testdata/alight/effects-fixture.xml fixture.xml
+launch --es xml "/data/user/0/$PKG/files/fixture.xml" --ei select 1
+shot 07-fixture
+
+# 8. extra taps measured from the screenshots above, one "name x y" per line
 if [ -f .github/scripts/shots/taps.txt ]; then
   while read -r name x y; do
     [ -n "${name:-}" ] || continue
@@ -133,7 +142,7 @@ if [ -f .github/scripts/shots/taps.txt ]; then
   done < .github/scripts/shots/taps.txt
 fi
 
-# 7. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
+# 9. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
 # really move and trim and that the change is stored on the effect
 if [ -f .github/scripts/shots/swipes.txt ]; then
   while read -r name x1 y1 x2 y2 ms; do
