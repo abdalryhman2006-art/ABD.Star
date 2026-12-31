@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import app.absentmotion.editor.canScreenshot
 import app.absentmotion.editor.screenshotFrame
 import androidx.compose.foundation.pager.HorizontalPager
@@ -498,10 +499,10 @@ internal fun EditorToolRow(state: EditorState, modifier: Modifier = Modifier) {
     Column(modifier.background(Am.PanelInset).padding(vertical = 5.px), verticalArrangement = Arrangement.spacedBy(14.px)) {
         Text(stringResource(R.string.clip_tools_section), Modifier.padding(horizontal = 62.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
-            androidx.compose.foundation.lazy.items(top) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
+            items(top) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(146.px), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 62.px), horizontalArrangement = Arrangement.spacedBy(14.px)) {
-            androidx.compose.foundation.lazy.items(bottom) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
+            items(bottom) { tile -> ToolButton(tile.tool, Modifier.width(208.px), tile.enabled, tile.active, onClick = tile.onClick) }
         }
     }
 }
