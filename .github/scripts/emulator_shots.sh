@@ -59,6 +59,15 @@ clear_dialog() {
   fi
 }
 
+# what the project itself now says about the effect ranges, read from the saved project
+state() {
+  local file
+  file=$(adb shell "run-as $PKG sh -c 'find files -name scene.xml | head -n 1'" 2>/dev/null | tr -d '\r')
+  if [ -z "$file" ]; then say "state: no saved project found"; return; fi
+  adb exec-out "run-as $PKG cat $file" > /tmp/scene.xml 2>/dev/null
+  grep -o 'id="absent[^"]*"[^>]*' /tmp/scene.xml | head -n 4 | sed 's/^/[shots] effect: /' | tee -a "$LOG"
+}
+
 alive() {
   if adb shell pidof "$PKG" > /dev/null 2>&1; then say "app is running"; else say "APP IS NOT RUNNING"; fi
 }
@@ -166,6 +175,7 @@ fi
 # 9. back to the scene with the two known bars, then the measured gestures
 launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1
 shot 10b-gestures-start
+state
 
 if [ -f .github/scripts/shots/taps.txt ]; then
   mapfile -t TAPS < .github/scripts/shots/taps.txt
@@ -179,6 +189,7 @@ if [ -f .github/scripts/shots/taps.txt ]; then
     sleep 3
     clear_dialog
     shot "$name"
+    state
   done
 fi
 
@@ -196,6 +207,7 @@ if [ -f .github/scripts/shots/swipes.txt ]; then
     sleep 2
     clear_dialog
     shot "$name"
+    state
   done
 fi
 
@@ -212,6 +224,7 @@ if [ -f .github/scripts/shots/after.txt ]; then
     sleep 3
     clear_dialog
     shot "$name"
+    state
   done
 fi
 
