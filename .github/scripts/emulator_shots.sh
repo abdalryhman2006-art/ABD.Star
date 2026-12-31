@@ -163,31 +163,40 @@ else
   say "no Effects tile in the tool strip"
 fi
 
-# 9. extra taps measured from the screenshots above, one "name x y" per line
+# 9. back to the scene with the two known bars, then the measured gestures
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1
+shot 10b-gestures-start
+
 if [ -f .github/scripts/shots/taps.txt ]; then
-  while read -r name x y; do
-    [ -n "${name:-}" ] || continue
+  mapfile -t TAPS < .github/scripts/shots/taps.txt
+  for line in "${TAPS[@]}"; do
+    set -- $line
+    name=${1:-}
+    [ -n "$name" ] || continue
     case "$name" in \#*) continue ;; esac
-    say "tap $name at $x,$y"
-    adb shell input tap "$x" "$y" >> "$LOG" 2>&1
+    say "tap $name at ${2:-},${3:-}"
+    adb shell input tap "${2:-0}" "${3:-0}" < /dev/null >> "$LOG" 2>&1
     sleep 3
     clear_dialog
     shot "$name"
-  done < .github/scripts/shots/taps.txt
+  done
 fi
 
 # 10. drags on the timeline, one "name x1 y1 x2 y2 ms" per line, to prove the effect bars
 # really move and trim and that the change is stored on the effect
 if [ -f .github/scripts/shots/swipes.txt ]; then
-  while read -r name x1 y1 x2 y2 ms; do
-    [ -n "${name:-}" ] || continue
+  mapfile -t SWIPES < .github/scripts/shots/swipes.txt
+  for line in "${SWIPES[@]}"; do
+    set -- $line
+    name=${1:-}
+    [ -n "$name" ] || continue
     case "$name" in \#*) continue ;; esac
-    say "swipe $name $x1,$y1 -> $x2,$y2 in ${ms:-600}ms"
-    adb shell input swipe "$x1" "$y1" "$x2" "$y2" "${ms:-600}" >> "$LOG" 2>&1
+    say "swipe $name ${2:-},${3:-} -> ${4:-},${5:-} in ${6:-600}ms"
+    adb shell input swipe "${2:-0}" "${3:-0}" "${4:-0}" "${5:-0}" "${6:-600}" < /dev/null >> "$LOG" 2>&1
     sleep 2
     clear_dialog
     shot "$name"
-  done < .github/scripts/shots/swipes.txt
+  done
 fi
 
 say "logcat tail"

@@ -1,5 +1,6 @@
-# name x1 y1 x2 y2 ms
+# name x1 y1 x2 y2 ms, measured on 1080x2340 from 03-effects.png:
+# the Blur row is y=1299 and its bar runs from x=675 to x=950
 # drag the middle of the Blur bar right: it should move and keep its length
 12-moved 810 1299 910 1299 600
-# drag the right end of the moved Blur bar left: only that end should change
-13-trimmed-end 1045 1299 945 1299 600
+# drag the right end of the moved bar left: only that end should change
+13-trimmed-end 1050 1299 950 1299 600
