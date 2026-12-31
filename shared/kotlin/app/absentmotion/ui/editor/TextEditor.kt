@@ -199,34 +199,13 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
                     FontIconButton(TextIcons.Tick, stringResource(R.string.done), Modifier.tutorialTarget("text_done"), tint = Am.Accent,
                         onClick = { if (popup.isNotEmpty()) popup = "" else finish() })
                 } else Row(Modifier.fillMaxWidth().height(42.dp).background(Am.Deepest), verticalAlignment = Alignment.CenterVertically) {
-                    val alignIcon = when (layer.textAlign) { "center" -> TextIcons.Centre; "right" -> TextIcons.Right; "justify" -> TextIcons.Justify; else -> TextIcons.Left }
-                    Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(TextControl).tutorialGuard().clickable {
-                        val alignments = listOf("left", "center", "right", "justify")
-                        state.editSelected { it.withTextAlign(alignments[(alignments.indexOf(it.textAlign) + 1) % alignments.size]) }
-                    }, contentAlignment = Alignment.Center) {
-                        DeskTip(stringResource(R.string.text_alignment)) { Icon(alignIcon, stringResource(R.string.text_alignment), Modifier.size(24.dp), tint = Am.OnDark) }
-                        HoldName(stringResource(R.string.text_alignment))
-                    }
-                    Row(Modifier.padding(1.5.dp).weight(1f).fillMaxHeight().background(TextControl).tutorialGuard().clickable { popup = if (popup == "font") "" else "font" },
+                    Row(Modifier.padding(1.5.dp).weight(1f).fillMaxHeight().background(TextControl).tutorialGuard().clickable { showOptions() },
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(FontName.parse(layer.font).label, Modifier.weight(1f).padding(start = 6.dp), fontSize = 16.sp, fontFamily = rememberFontFamily(library, layer.font),
-                            color = if (popup == "font") Am.Accent else Am.OnDark, maxLines = 1)
-                        Icon(if (popup == "font") TextIcons.Up else TextIcons.Down, null, Modifier.padding(horizontal = 6.dp).size(16.dp),
-                            tint = if (popup == "font") Am.Accent else Am.OnDark)
-                    }
-                    Row(Modifier.padding(1.5.dp).width(80.dp).fillMaxHeight().background(TextControl).tutorialGuard().clickable {
-                        popup = if (popup == "size") "" else "size"
-                    }, verticalAlignment = Alignment.CenterVertically) {
-                        Text("${layer.textSize.roundToInt()}pt", Modifier.weight(1f).padding(start = 6.dp), color = if (popup == "size") Am.Accent else Am.OnDark, fontSize = 16.sp)
-                        Icon(if (popup == "size") TextIcons.DownOutline else TextIcons.Down, null, Modifier.padding(horizontal = 6.dp).size(16.dp),
-                            tint = if (popup == "size") Am.Accent else Am.OnDark)
-                    }
-                    Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().background(TextControl).tutorialGuard().buttonLabel(stringResource(R.string.color)).clickable { popup = if (popup == "color") "" else "color" }, contentAlignment = Alignment.Center) {
-                        ColourSwatch(layer.fillColor, 24.dp)
-                        HoldName(stringResource(R.string.color))
+                        Icon(TextIcons.Adjust, null, Modifier.padding(start = 6.dp).size(20.dp), tint = Am.OnDark)
+                        Text(stringResource(R.string.text_options), Modifier.weight(1f).padding(horizontal = 6.dp), color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
                     }
                     FontIconButton(TextIcons.Tick, stringResource(R.string.done), Modifier.tutorialTarget("text_done"), tint = Am.Accent,
-                        onClick = { if (popup.isNotEmpty()) popup = "" else showOptions() })
+                        onClick = { showOptions() })
                 }
                 if (ui.options) {
                     if (beside && !embedded) Row(Modifier.fillMaxWidth().weight(1f)) {
