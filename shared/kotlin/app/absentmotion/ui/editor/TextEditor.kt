@@ -68,6 +68,7 @@ private val TextSizes = listOf(5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28
 
 internal class TextEditUi {
     var browser by mutableStateOf(false)
+    var options by mutableStateOf(false)
     val focus = FocusRequester()
     var imeShown = false
     var fieldFocused by mutableStateOf(false)
@@ -79,6 +80,7 @@ internal class TextEditUi {
         fieldFocused = false
         restoreIme = true
         modalRestore = false
+        options = false
     }
 
     fun refocus(keyboard: androidx.compose.ui.platform.SoftwareKeyboardController?) {
@@ -133,12 +135,18 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
     var closing by remember { mutableStateOf(false) }
     val finish = {
         if (!closing) {
-            leaving = true; ui.imeShown = false; state.endGesture(); keyboard?.hide()
+            leaving = true; ui.imeShown = false; state.endGesture(); keyboard?.hide(); ui.options = false
             if (embedded) state.panel = EditorPanel.Tools else closing = true
         }
     }
-    LaunchedEffect(layer.id) { state.playing = false }
-    BackHandler { if (popup.isNotEmpty()) popup = "" else finish() }
+    val showOptions = {
+        if (!closing) {
+            leaving = true; ui.imeShown = false; state.endGesture(); keyboard?.hide(); ui.options = true
+        }
+    }
+    LaunchedEffect(layer.id) { state.playing = false; ui.options = false }
+    LaunchedEffect(ui.options) { if (!ui.options && !ui.browser) ui.refocus(keyboard) }
+    BackHandler { if (popup.isNotEmpty()) popup = "" else if (ui.options) finish() else showOptions() }
     DisposableEffect(layer.id) { onDispose { state.endGesture() } }
     val density = LocalDensity.current
     val navInsets = WindowInsets.navigationBars
@@ -161,7 +169,7 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
             Box(Modifier.fillMaxSize().imePadding().enterFade(rise = 12.dp)) { TextFontBrowser(state, ui) }
         } else {
             Column(Modifier.fillMaxSize().padding(bottom = imeNow)) {
-                Row(Modifier.fillMaxWidth().height(42.dp).background(Am.Deepest), verticalAlignment = Alignment.CenterVertically) {
+                if (ui.options) Row(Modifier.fillMaxWidth().height(42.dp).background(Am.Deepest), verticalAlignment = Alignment.CenterVertically) {
                     val alignIcon = when (layer.textAlign) { "center" -> TextIcons.Centre; "right" -> TextIcons.Right; "justify" -> TextIcons.Justify; else -> TextIcons.Left }
                     Box(Modifier.padding(1.5.dp).width(38.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(TextControl).tutorialGuard().clickable {
                         val alignments = listOf("left", "center", "right", "justify")
@@ -190,8 +198,27 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
                     }
                     FontIconButton(TextIcons.Tick, stringResource(R.string.done), Modifier.tutorialTarget("text_done"), tint = Am.Accent,
                         onClick = { if (popup.isNotEmpty()) popup = "" else finish() })
+                } else Row(Modifier.fillMaxWidth().height(42.dp).background(Am.Deepest), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(1.5.dp).weight(1f).fillMaxHeight().background(TextControl).tutorialGuard().clickable { showOptions() },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(TextIcons.Adjust, null, Modifier.padding(start = 6.dp).size(20.dp), tint = Am.OnDark)
+                        Text(stringResource(R.string.text_options), Modifier.weight(1f).padding(horizontal = 6.dp), color = Am.OnDark, fontSize = 16.sp, maxLines = 1)
+                    }
+                    FontIconButton(TextIcons.Tick, stringResource(R.string.done), Modifier.tutorialTarget("text_done"), tint = Am.Accent,
+                        onClick = { showOptions() })
                 }
-                if (beside && !embedded) Row(Modifier.fillMaxWidth().weight(1f)) {
+                if (ui.options) {
+                    if (beside && !embedded) Row(Modifier.fillMaxWidth().weight(1f)) {
+                        Preview(state, Modifier.weight(1f).fillMaxHeight())
+                        TextOptions(state, layer, Modifier.weight(1f).fillMaxHeight())
+                    } else {
+                        if (!embedded) {
+                            Preview(state, Modifier.fillMaxWidth().height(previewHeight))
+                            Spacer(Modifier.weight(1f))
+                        }
+                        TextOptions(state, layer, if (embedded) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().heightIn(max = 260.dp))
+                    }
+                } else if (beside && !embedded) Row(Modifier.fillMaxWidth().weight(1f)) {
                     Preview(state, Modifier.weight(1f).fillMaxHeight())
                     TextContent(state, layer, ui, Modifier.weight(1f).fillMaxHeight().tutorialTarget("text_field"))
                 } else {
@@ -234,6 +261,51 @@ internal fun TextEditor(state: EditorState, ui: TextEditUi = remember { TextEdit
             }
         }
         state.keypad?.let { ValueKeypad(it, onClose = { state.keypad = null }, Modifier.fillMaxSize()) }
+    }
+}
+
+private class TextEffectTile(val id: String, val label: Int, val preset: String? = null)
+
+private val TextEffectTiles = listOf(
+    TextEffectTile("textprogress", R.string.text_effect_appear, "Appear by Word"),
+    TextEffectTile("textprogress", R.string.text_effect_disappear, "Disappear by Word"),
+    TextEffectTile("texttransform", R.string.text_effect_shapes, "Wave"),
+    TextEffectTile("textblips", R.string.text_effect_typing),
+    TextEffectTile("textshake", R.string.text_effect_shake),
+    TextEffectTile("textrandomizer", R.string.text_effect_scramble),
+    TextEffectTile("textpath", R.string.text_effect_path),
+    TextEffectTile("countupdown", R.string.text_effect_count),
+    TextEffectTile("timecode", R.string.text_effect_time),
+)
+
+// The text menu: what a text layer can be changed with, kept apart from the box that types it.
+@Composable
+private fun TextOptions(state: EditorState, layer: Layer, modifier: Modifier) {
+    val context = LocalContext.current
+    val catalog = remember(context) { app.absentmotion.effects.EffectCatalog.read(context) }
+    Column(modifier.background(Am.Panel).verticalScroll(rememberScrollState())) {
+        Text(stringResource(R.string.text_effects), Modifier.padding(start = 8.dp, top = 8.dp, bottom = 6.dp), color = Am.OnDark, fontSize = 15.sp)
+        LazyRow(Modifier.fillMaxWidth().height(74.dp)) {
+            itemsIndexed(TextEffectTiles) { _, tile ->
+                val definition = catalog.find("absent." + tile.id)
+                val on = layer.effects.any { it["id"] == "absent." + tile.id && it["hidden"] != "true" }
+                Column(Modifier.width(84.dp).fillMaxHeight().padding(horizontal = 3.dp).clip(RoundedCornerShape(6.dp))
+                    .background(if (on) Am.Chosen else TextControl)
+                    .border(if (on) 1.dp else 0.dp, if (on) Am.Accent else Color.Transparent, RoundedCornerShape(6.dp))
+                    .tutorialGuard().clickable(enabled = definition != null) {
+                        val effect = definition ?: return@clickable
+                        val id = effect.id
+                        state.editSelected("text-effect") { l ->
+                            val at = l.effects.indexOfLast { it["id"] == id && it["hidden"] != "true" }
+                            if (at >= 0) l.removeEffect(at)
+                            else l.addEffect(effect.instance(effect.presets.firstOrNull { it.name == tile.preset }, l.endTime - l.startTime, l.bookPages))
+                        }
+                    }.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(stringResource(tile.label), color = if (on) Am.Accent else Am.OnDark, fontSize = deskSp(11f), lineHeight = 13.sp, maxLines = 2,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            }
+        }
     }
 }
 
