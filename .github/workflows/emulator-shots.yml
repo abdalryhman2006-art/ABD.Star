@@ -3,6 +3,15 @@
 name: emulator-shots
 
 on:
+  # A workflow that only exists on this branch cannot be dispatched by name, so a push that
+  # touches this workflow or its scripts starts a run. Code pushes alone do not, which keeps
+  # the expensive emulator boot off every commit.
+  push:
+    branches:
+      - sixteen-points
+    paths:
+      - '.github/workflows/emulator-shots.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
     inputs:
       api_level:
