@@ -1,4 +1,3 @@
-# Modified for ABD.Star on 2026-12-28: exclude the files that carry the Apache-2.0 change notice.
 #!/usr/bin/env python3
 import json
 import re
