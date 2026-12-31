@@ -2745,7 +2745,7 @@
     <string name="model_param_ambient_light">الضوء المحيط</string>
     <string name="model_param_light_intensity">شدة الضوء</string>
     <string name="model_real_materials">خامات واقعية</string>
-    <string name="reframe_title">إعادة تأطير تلقائية</string>
+    <string name="reframe_title">تتبع الكاميرا</string>
     <string name="reframe_looking">البحث عن الهدف %1$s</string>
     <string name="reframe_format">المقاس</string>
     <string name="reframe_format_project">المشروع</string>
@@ -2754,6 +2754,12 @@
     <string name="reframe_normal">عادي</string>
     <string name="reframe_quick">سريعة</string>
     <string name="reframe_zoom">التكبير</string>
+    <string name="reframe_target">الهدف</string>
+    <string name="reframe_target_face">وجه</string>
+    <string name="reframe_target_body">جسم</string>
+    <string name="reframe_target_box">مربع</string>
+    <string name="reframe_pick_box">ارسم مربع حول الهدف</string>
+    <string name="reframe_pick_again">ارسم المربع مرة ثانية</string>
     <string name="tilt_x_rotation">دوران X</string>
     <string name="tilt_y_rotation">دوران Y</string>
     <string name="tilt_z_rotation">دوران Z</string>

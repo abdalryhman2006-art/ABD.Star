@@ -7,8 +7,10 @@ import app.absentmotion.ai.displayTurn
 import app.absentmotion.media.FaceDetector
 import app.absentmotion.media.FaceSpot
 import app.absentmotion.media.FrameReader
+import app.absentmotion.media.ObjectTracker
 import app.absentmotion.media.RgbFrame
 import app.absentmotion.media.faceFactor
+import app.absentmotion.media.objectFactor
 import app.absentmotion.media.rgb
 import app.absentmotion.model.Keyframe
 import app.absentmotion.model.Layer
@@ -22,12 +24,19 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 internal enum class ReframePace(@StringRes val label: Int, val seconds: Float, val still: Float) {
     Steady(R.string.reframe_steady, 1.4f, 0.26f), Normal(R.string.reframe_normal, 0.8f, 0.14f), Quick(R.string.reframe_quick, 0.35f, 0.05f)
 }
 
 internal val ReframeRatios = listOf(9 to 16, 4 to 5, 1 to 1, 16 to 9)
+
+internal enum class ReframeTarget(@StringRes val label: Int) {
+    Face(R.string.reframe_target_face), Body(R.string.reframe_target_body), Box(R.string.reframe_target_box);
+
+    val picksBox: Boolean get() = this == Box
+}
 
 internal fun reframeSize(width: Int, height: Int, ratio: Pair<Int, Int>?): Pair<Int, Int> {
     val (a, b) = ratio ?: return width to height
@@ -40,7 +49,7 @@ internal const val INTEREST_GRID = 24
 private const val SAMPLES_PER_SECOND = 5
 private const val CUT = 0.42f
 
-internal class ReframeSample(val pts: Long, val faces: List<FaceSpot>, val interest: FloatArray, val cut: Boolean)
+internal class ReframeSample(val pts: Long, val faces: List<FaceSpot>, val interest: FloatArray, val cut: Boolean, val spot: FaceSpot? = null)
 
 internal class FrameGist(frame: RgbFrame) {
     val cells = FloatArray(INTEREST_GRID * INTEREST_GRID * 3)
@@ -120,8 +129,16 @@ internal fun interestCentre(map: FloatArray, windowX: Float, windowY: Float): Pt
     return if (weight <= 0f) Pt(0.5f, 0.5f) else Pt(x / weight / INTEREST_GRID, y / weight / INTEREST_GRID)
 }
 
+private fun leadFace(faces: List<FaceSpot>, last: Pt?): FaceSpot? =
+    faces.maxByOrNull { f -> f.size * (if (last != null && abs(f.x - last.x) < f.size * 1.5f && abs(f.y - last.y) < f.size * 2f) 1.6f else 1f) }
+
+internal fun bodyCentre(faces: List<FaceSpot>, last: Pt?): Pt? {
+    val lead = leadFace(faces, last) ?: return null
+    return Pt(lead.x, lead.y + lead.size * 1.1f)
+}
+
 internal fun faceCentre(faces: List<FaceSpot>, last: Pt?, cropWidth: Float, cropHeight: Float): Pt? {
-    val lead = faces.maxByOrNull { f -> f.size * (if (last != null && abs(f.x - last.x) < f.size * 1.5f && abs(f.y - last.y) < f.size * 2f) 1.6f else 1f) } ?: return null
+    val lead = leadFace(faces, last) ?: return null
     var left = lead.x - lead.size / 2; var right = lead.x + lead.size / 2; var top = lead.y - lead.size / 2; var bottom = lead.y + lead.size / 2
     for (f in faces.sortedByDescending { it.size }) {
         if (f === lead || f.size < lead.size * 0.5f) continue
@@ -168,7 +185,7 @@ internal suspend fun lookForSubjects(
     return out
 }
 
-internal fun Scene.reframed(id: Long, samples: List<ReframeSample>, pts: List<Long>, frames: List<Int>, frameWidth: Int, frameHeight: Int, ratio: Pair<Int, Int>?, zoom: Float, pace: ReframePace): Scene {
+internal fun Scene.reframed(id: Long, samples: List<ReframeSample>, pts: List<Long>, frames: List<Int>, frameWidth: Int, frameHeight: Int, ratio: Pair<Int, Int>?, zoom: Float, pace: ReframePace, target: ReframeTarget = ReframeTarget.Face): Scene {
     val (newWidth, newHeight) = reframeSize(width, height, ratio)
     val canvas = if (newWidth == width && newHeight == height) this else resizedAroundCentre(newWidth, newHeight)
     val layer = canvas.layer(id) ?: return this
@@ -188,9 +205,13 @@ internal fun Scene.reframed(id: Long, samples: List<ReframeSample>, pts: List<Lo
     var last: Pt? = null
     val targets = samples.map { s ->
         if (s.cut) last = null
-        val face = faceCentre(s.faces, last, cropWidth, cropHeight)
-        if (face != null) last = face
-        face
+        val at = when (target) {
+            ReframeTarget.Face -> faceCentre(s.faces, last, cropWidth, cropHeight)
+            ReframeTarget.Body -> bodyCentre(s.faces, last)
+            ReframeTarget.Box -> s.spot?.let { Pt(it.x, it.y) }
+        }
+        if (at != null) last = at
+        at
     }
     val shots = ArrayList<IntRange>()
     var start = 0
@@ -301,33 +322,61 @@ internal fun Scene.resizedAroundCentre(newWidth: Int, newHeight: Int): Scene {
     }
 }
 
-internal class ReframePlan(val uri: String, val samples: List<ReframeSample>, val pts: List<Long>, val frames: List<Int>, val width: Int, val height: Int)
+internal class ReframePlan(val uri: String, val samples: List<ReframeSample>, val pts: List<Long>, val frames: List<Int>, val width: Int, val height: Int, val target: ReframeTarget = ReframeTarget.Face)
 
-internal suspend fun reframePlan(context: Context, scene: Scene, layer: Layer, progress: (Float) -> Unit): ReframePlan? {
+internal suspend fun reframePlan(
+    context: Context, scene: Scene, layer: Layer,
+    target: ReframeTarget = ReframeTarget.Face, box: ObjectPick? = null,
+    progress: (Float) -> Unit,
+): ReframePlan? {
     val uri = layer.mediaFill?.takeIf { it.video }?.uri ?: return null
     val media = scene.media(uri)?.takeIf { it.width > 0 && it.height > 0 } ?: return null
     val frames = (scene.firstShownFrame(layer.startTime)..scene.lastShownFrame(layer.endTime)).toList()
     if (frames.isEmpty()) return null
+    val pick = box?.takeIf { target.picksBox }
     return withContext(Dispatchers.IO) {
-        FrameReader(context, uri).use { reader ->
+        val (pts, samples) = FrameReader(context, uri).use { reader ->
             FaceDetector.open(context).use { detector ->
                 val turn = displayTurn(media.orientation)
                 val pts = scene.framePts(layer, frames, reader.timestamps)
                 val all = pts.distinct().sorted()
                 val wanted = all.fold(ArrayList<Long>()) { kept, p -> kept.apply { if (isEmpty() || p - last() >= 1_000_000L / SAMPLES_PER_SECOND) add(p) } }
-                val samples = lookForSubjects(wanted, { low, high ->
+                val share = if (pick != null) 0.7f else 1f
+                val found = lookForSubjects(wanted, { low, high ->
                     val a = all.binarySearch(low); val b = all.binarySearch(high)
                     if (a < 0 || b < 0 || b - a < 2) null else all[(a + b) / 2]
                 }, { batch, deliver ->
                     reader.read(batch) { p, yuv -> deliver(p, yuv.rgb(faceFactor(yuv.width, yuv.height)), detector.faces(yuv, turn, media.width, media.height)) }
-                }, { withContext(Dispatchers.Main) { progress(it) } })
-                ReframePlan(uri, samples, pts, frames, media.width, media.height)
+                }, { withContext(Dispatchers.Main) { progress(it * share) } })
+                val followed = if (pick == null) found else {
+                    val at = scene.framePts(layer, listOf(pick.frame), reader.timestamps).firstOrNull()
+                    if (at == null) found else {
+                        val lost = maxOf(5, (scene.fps * LOST_SECONDS).toInt())
+                        val spots = followBox(context, uri, pick, at, wanted, media.width, media.height, lost) { part ->
+                            withContext(Dispatchers.Main) { progress(share + part * (1f - share)) }
+                        }
+                        found.map { ReframeSample(it.pts, it.faces, it.interest, it.cut, spots[it.pts]) }
+                    }
+                }
+                pts to followed
             }
         }
+        ReframePlan(uri, samples, pts, frames, media.width, media.height, target)
+    }
+}
+
+private suspend fun followBox(
+    context: Context, uri: String, box: ObjectPick, at: Long, wanted: List<Long>, mediaWidth: Int, mediaHeight: Int, lostAfter: Int,
+    progress: suspend (Float) -> Unit,
+): Map<Long, FaceSpot> = FrameReader(context, uri).use { reader ->
+    ObjectTracker.open(context).use { tracker ->
+        followObject(FacePick(at, FaceSpot(box.x, box.y, sqrt(box.width * box.height))), box.width, box.height, wanted, lostAfter, mediaWidth, mediaHeight, tracker,
+            { batch, deliver -> reader.read(batch) { p, yuv -> deliver(p, yuv.rgb(objectFactor(yuv.width, yuv.height))) } }, progress,
+        ).samples.toMap()
     }
 }
 
 internal fun EditorState.applyReframe(layerId: Long, plan: ReframePlan, ratio: Pair<Int, Int>?, zoom: Float, pace: ReframePace) = edit { s ->
     if (s.layer(layerId)?.mediaFill?.uri != plan.uri) s
-    else s.reframed(layerId, plan.samples, plan.pts, plan.frames, plan.width, plan.height, ratio, zoom, pace)
+    else s.reframed(layerId, plan.samples, plan.pts, plan.frames, plan.width, plan.height, ratio, zoom, pace, plan.target)
 }

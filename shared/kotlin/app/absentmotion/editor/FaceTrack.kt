@@ -225,6 +225,7 @@ class FaceMode(layerId: Long, val effectIndex: Int, val objects: Boolean = false
     var message by mutableStateOf("")
     internal var again: FacePick? = null
     internal var job: Job? = null
+    internal var onBox: ((ObjectPick) -> Unit)? = null
 
     override val handlesCode: Int get() = -11
 }
@@ -282,7 +283,14 @@ internal suspend fun EditorState.lookForFaces(context: Context, mode: FaceMode, 
 
 internal fun EditorState.runFaceTracking(context: Context, mode: FaceMode, pick: FacePick, scope: CoroutineScope) = followInClip(context, mode, pick, null, scope)
 
-internal fun EditorState.runObjectTracking(context: Context, mode: FaceMode, box: ObjectPick, scope: CoroutineScope) = followInClip(context, mode, null, box, scope)
+internal fun EditorState.runObjectTracking(context: Context, mode: FaceMode, box: ObjectPick, scope: CoroutineScope) {
+    val taken = mode.onBox
+    if (taken != null) {
+        taken(box)
+        return
+    }
+    followInClip(context, mode, null, box, scope)
+}
 
 private fun EditorState.followInClip(context: Context, mode: FaceMode, face: FacePick?, box: ObjectPick?, scope: CoroutineScope) {
     if (mode.running) return
