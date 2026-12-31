@@ -1,0 +1,2 @@
+# measured on the 1080x2340 emulator screen: the middle of the Blur bar in its row
+11-tap-bar 810 1299

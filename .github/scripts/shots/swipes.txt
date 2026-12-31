@@ -1,0 +1,5 @@
+# name x1 y1 x2 y2 ms
+# drag the middle of the Blur bar right: it should move and keep its length
+12-moved 810 1299 910 1299 600
+# drag the right end of the moved Blur bar left: only that end should change
+13-trimmed-end 1045 1299 945 1299 600

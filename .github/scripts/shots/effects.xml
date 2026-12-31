@@ -5,10 +5,10 @@
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <fillColor value="#ff4c8dff" />
-    <effect id="absent.blur" hidden="false" locallyApplied="true" fxstart="500" fxend="2000">
+    <effect id="absent.blur" hidden="false" locallyApplied="true" fxstart="500" fxend="1500">
       <property name="radius" type="float" value="12.000000" />
     </effect>
-    <effect id="absent.warmglow" hidden="false" locallyApplied="true" fxstart="1000" fxend="3500">
+    <effect id="absent.warmglow" hidden="false" locallyApplied="true" fxstart="1000" fxend="1800">
       <property name="blur" type="float" value="24.000000" />
       <property name="brightness" type="float" value="0.500000" />
       <property name="color" type="color" value="#ffff5566" />
