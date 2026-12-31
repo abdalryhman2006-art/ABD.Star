@@ -33,6 +33,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -324,12 +325,12 @@ private val SideToolsRow = 63.dp
 
 @Composable
 private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit) {
-    rows.forEachIndexed { i, row ->
-        if (i > 0) Spacer(Modifier.height(17.px))
-        Row(Modifier.fillMaxWidth().height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(17.px)) {
-            for (tile in row) ToolButton(tile.tool, Modifier.weight(1f).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
-            if (columns != null) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-        }
+    val tiles = rows.flatten()
+    if (tiles.isEmpty()) return
+    if (columns == null) Text(stringResource(R.string.clip_tools_section), Modifier.padding(bottom = 6.px), color = Am.OnDarkDim, fontSize = 11.sp, maxLines = 1)
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).height(if (deskLayout) 68.dp else 160.px), Arrangement.spacedBy(14.px)) {
+        for (tile in tiles) ToolButton(tile.tool, Modifier.width(if (deskLayout) 92.dp else 88.px).tutorialTarget(if (tile.tool === MoveTransform) "tool_transform" else if (tile.tool === Effects) "tool_effects" else null), tile.enabled, tile.active, hold.takeIf { tile.tool === MoveTransform }, holdMenu.takeIf { tile.tool === MoveTransform }, tile.onClick)
     }
 }
 

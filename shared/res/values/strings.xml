@@ -3959,4 +3959,5 @@
     <string name="newproject_video_unreadable">This video cannot be read</string>
     <string name="media_from_gallery">From the gallery</string>
     <string name="ai_model_bundled">Built in</string>
+    <string name="clip_tools_section">Clip tools</string>
 </resources>
