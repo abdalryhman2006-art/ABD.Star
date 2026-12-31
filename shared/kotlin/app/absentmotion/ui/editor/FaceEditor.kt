@@ -1,7 +1,8 @@
 package app.absentmotion.ui.editor
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,7 @@ import app.absentmotion.editor.lookForFaces
 import app.absentmotion.editor.runFaceTracking
 import app.absentmotion.editor.runObjectTracking
 import app.absentmotion.editor.videoToScene
+import app.absentmotion.i18n.AppText
 import app.absentmotion.model.Pt
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.ui.theme.Am
@@ -101,7 +103,7 @@ internal fun DrawScope.drawFaces(state: EditorState, mode: FaceMode, look: Track
 internal class ObjectBox {
     var box by mutableStateOf<Pair<Offset, Offset>?>(null)
     var frame = -1
-    fun shown(now: Int) = box?.takeIf { frame == now }
+    fun shown() = box
 }
 
 @Composable
@@ -112,35 +114,50 @@ internal fun ObjectOverlay(state: EditorState, mode: FaceMode, modifier: Modifie
     val touch = remember(mode) { ObjectBox() }
     Canvas(
         modifier.onSizeChanged { size = it }.pointerInput(mode) { objectGestures(state, mode, touch, { trackView(state, mode, size) }, context, scope) },
-    ) { drawObjectBox(state, touch) }
+    ) { drawObjectBox(touch) }
 }
 
 internal suspend fun PointerInputScope.objectGestures(state: EditorState, mode: FaceMode, touch: ObjectBox, look: () -> TrackView, context: android.content.Context, scope: CoroutineScope) {
-    detectDragGestures(
-        onDragStart = { at -> if (!mode.running) { touch.frame = state.frame; touch.box = at to at } },
-        onDragCancel = { if (!mode.running) touch.box = null },
-        onDrag = { change, _ -> if (!mode.running) touch.box = touch.shown(state.frame)?.let { it.first to change.position } },
-        onDragEnd = {
-            val (a, b) = touch.shown(state.frame) ?: return@detectDragGestures
-            val view = look()
-            val inverse = view.toScene?.inverse() ?: return@detectDragGestures
-            if (mode.running) return@detectDragGestures
-            val corners = listOf(a, b, Offset(a.x, b.y), Offset(b.x, a.y)).map { inverse.map(Pt((it.x - view.dx) / view.scale, (it.y - view.dy) / view.scale)) }
-            val left = corners.minOf { it.x }
-            val top = corners.minOf { it.y }
-            val width = corners.maxOf { it.x } - left
-            val height = corners.maxOf { it.y } - top
-            if (width < 4 || height < 4) {
-                touch.box = null
-                return@detectDragGestures
-            }
-            state.runObjectTracking(context, mode, ObjectPick(state.frame, left + width / 2, top + height / 2, width, height), scope)
-        },
-    )
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        if (mode.running) return@awaitEachGesture
+        down.consume()
+        touch.frame = state.frame
+        touch.box = down.position to down.position
+        var corner = down.position
+        while (true) {
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+            change.consume()
+            corner = change.position
+            touch.box = down.position to corner
+            if (!change.pressed) break
+        }
+        if (mode.running) return@awaitEachGesture
+        val view = look()
+        val inverse = view.toScene?.inverse()
+        if (inverse == null) {
+            touch.box = null
+            mode.message = AppText.get(R.string.reframe_pick_box)
+            return@awaitEachGesture
+        }
+        val a = down.position
+        val b = corner
+        val corners = listOf(a, b, Offset(a.x, b.y), Offset(b.x, a.y)).map { inverse.map(Pt((it.x - view.dx) / view.scale, (it.y - view.dy) / view.scale)) }
+        val left = corners.minOf { it.x }
+        val top = corners.minOf { it.y }
+        val width = corners.maxOf { it.x } - left
+        val height = corners.maxOf { it.y } - top
+        if (width < 4 || height < 4) {
+            touch.box = null
+            mode.message = AppText.get(R.string.reframe_pick_box)
+            return@awaitEachGesture
+        }
+        state.runObjectTracking(context, mode, ObjectPick(touch.frame, left + width / 2, top + height / 2, width, height), scope)
+    }
 }
 
-internal fun DrawScope.drawObjectBox(state: EditorState, touch: ObjectBox) {
-    val (a, b) = touch.shown(state.frame) ?: return
+internal fun DrawScope.drawObjectBox(touch: ObjectBox) {
+    val (a, b) = touch.shown() ?: return
     val corners = listOf(a, Offset(b.x, a.y), b, Offset(a.x, b.y))
     for (k in 0..3) {
         drawLine(Color.Black, corners[k], corners[(k + 1) % 4], 4.dp.toPx())

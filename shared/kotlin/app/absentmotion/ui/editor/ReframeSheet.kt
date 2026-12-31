@@ -79,14 +79,21 @@ internal fun ReframeSheet(state: EditorState, layer: Layer, onClose: () -> Unit)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Action(stringResource(R.string.cancel), Modifier.weight(1f), onClick = onClose)
-            Action(stringResource(R.string.apply), Modifier.weight(1.4f), primary = true, enabled = progress == null && (!target.picksBox || box != null)) {
+            Action(stringResource(R.string.apply), Modifier.weight(1.4f), primary = true, enabled = progress == null) {
                 error = ""
+                if (target.picksBox && box == null) {
+                    error = AppText.get(R.string.reframe_pick_box)
+                    return@Action
+                }
                 progress = 0f
                 scope.launch {
                     try {
                         val ready = plan ?: reframePlan(context, state.scene, layer, target, box) { progress = it }?.also { plan = it }
-                        if (ready != null) state.applyReframe(layer.id, ready, ReframeRatios.getOrNull(ratio - 1), zoom, ReframePace.entries[pace])
-                        onClose()
+                        if (ready == null) error = AppText.get(R.string.track_motion_failed)
+                        else {
+                            state.applyReframe(layer.id, ready, ReframeRatios.getOrNull(ratio - 1), zoom, ReframePace.entries[pace])
+                            onClose()
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: LinkageError) {
