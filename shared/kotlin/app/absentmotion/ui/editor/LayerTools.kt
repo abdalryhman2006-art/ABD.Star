@@ -296,7 +296,6 @@ private val SideToolsTop = 57.dp
 private val SideToolsRow = 63.dp
 
 @Composable
-@Composable
 internal fun clipTiles(state: EditorState, still: app.absentmotion.model.Layer?, enabled: Boolean): List<Tile> {
     val clipStart = still?.startTime
     val clipEnd = still?.endTime
@@ -335,6 +334,7 @@ internal fun layerTiles(state: EditorState, still: app.absentmotion.model.Layer?
     }
 }
 
+@Composable
 private fun TileRows(rows: List<List<Tile>>, columns: Int?, hold: (() -> Unit)?, holdMenu: @Composable () -> Unit, enabled: Boolean = true) {
     val tiles = rows.flatten()
     if (tiles.isEmpty()) return
