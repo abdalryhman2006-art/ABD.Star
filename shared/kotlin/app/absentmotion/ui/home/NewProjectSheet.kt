@@ -899,7 +899,7 @@ internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val picker = app.absentmotion.platform.rememberGalleryPicker { uri ->
-        if (uri == null) return@rememberMediaPicker
+        if (uri == null) return@rememberGalleryPicker
         scope.launch {
             val size = withContext(Dispatchers.IO) { runCatching { studioMediaSize(context, uri) }.getOrNull() }
             if (size == null) Toast.makeText(context, context.getString(R.string.newproject_image_unreadable), Toast.LENGTH_LONG).show()
