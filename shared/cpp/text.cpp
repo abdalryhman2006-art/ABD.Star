@@ -554,13 +554,14 @@ std::shared_ptr<TextLayout> ParseText(const XmlNode& n) {
 }
 namespace {
 bool OnPathBounds(const Layer& layer, float t, SkRect* bounds);
+SkRect Content(TextLayout& text);
 }
 SkPath TextPath(const Layer& layer, float t) {
     auto& text = *layer.text;
     layout(text);
     SkRect placed;
     if (OnPathBounds(layer, t, &placed)) return SkPath::Rect(placed);
-    return SkPath::Rect(SkRect::MakeXYWH(-text.width / 2, -text.height / 2, text.width, text.height));
+    return SkPath::Rect(Content(text));
 }
 namespace {
 float Run(const TextLayout& text, const TextLine& line, Paragraph& p) {
@@ -596,6 +597,19 @@ template <typename F> void EachGlyph(TextLayout& text, F&& at) {
             }
         });
     });
+}
+// The rectangle a text layer is selected, moved and sized by: the wrap width is a layout
+// constraint, so the box follows the words themselves and never stays wider than they are.
+SkRect Content(TextLayout& text) {
+    const SkRect box = SkRect::MakeXYWH(-text.width / 2, -text.height / 2, text.width, text.height);
+    float left = INFINITY, right = -INFINITY;
+    EachGlyph(text, [&](const SkFont& font, SkGlyphID glyph, float x, float y) {
+        const float advance = font.getWidth(glyph);
+        left = std::min(left, std::min(x, x + advance));
+        right = std::max(right, std::max(x, x + advance));
+    });
+    if (!(right > left) || !std::isfinite(left) || !std::isfinite(right)) return box;
+    return SkRect::MakeLTRB(left, box.fTop, right, box.fBottom);
 }
 struct ColorGlyphs {
     bool all = false;
@@ -648,7 +662,7 @@ void DrawRuns(SkCanvas* canvas, TextLayout& text, bool colored, const SkPaint& p
 const SkRect& InkBounds(TextLayout& text) {
     if (text.inked) return text.ink;
     text.inked = true;
-    text.ink = SkRect::MakeXYWH(-text.width / 2, -text.height / 2, text.width, text.height);
+    text.ink = Content(text);
     EachGlyph(text, [&](const SkFont& font, SkGlyphID glyph, float x, float y) {
         SkRect bounds;
         font.getBounds({&glyph, 1}, {&bounds, 1}, nullptr);
