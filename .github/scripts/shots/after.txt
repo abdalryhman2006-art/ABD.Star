@@ -1,2 +1,4 @@
 # the undo arrow in the play bar, after the trim: one tap must put the end back
 14-undo 81 941
+# undo can leave nothing selected, so select the clip again to see its effect rows
+15-undo-reselect 900 1200
