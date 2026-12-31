@@ -1186,6 +1186,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
 
     val tracks: TimelineTracks? get() = tracksState.value
     val rowCount: Int get() = tracks?.rows?.size ?: layers.size
+    val allRows: Int get() = rowCount + (state.selectedLayer?.effects?.size ?: 0)
     private var liftRow by mutableIntStateOf(0)
     val liftTarget: Int? get() = liftRow.takeIf { heldTracks != null && it < rowCount }
     val liftedIds: Set<Long> get() = liftId?.let { moveGroupIds + it }.orEmpty()
@@ -1358,7 +1359,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     private var followFit = true
 
     val rowsEnd: Float get() = rowsBottom
-    val maxScroll: Float get() = TimelineMath.maxScroll(rowCount, rowH, rulerH, rowsBottom)
+    val maxScroll: Float get() = TimelineMath.maxScroll(allRows, rowH, rulerH, rowsBottom)
     private val panMax: Float get() = (endMs - visibleMs / 2f).coerceAtLeast(0f)
     val panSpan: Float get() = (visibleMs / (panMax + visibleMs).coerceAtLeast(1f)).coerceIn(0f, 1f)
     val panFraction: Float get() = if (panMax > 0f) viewStartMs / panMax else 0f
@@ -1609,7 +1610,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         get() = TimelineMath.rowsBottom(size.height.toFloat(), if (covered) panelTop else null, multiBar)
 
     val scroll: Float
-        get() = scrollPx.coerceIn(0f, TimelineMath.maxScroll(rowCount, rowH, rulerH, rowsBottom))
+        get() = scrollPx.coerceIn(0f, TimelineMath.maxScroll(allRows, rowH, rulerH, rowsBottom))
 
     fun layerAt(row: Int): Layer? = tracks.let { if (it == null) layers.getOrNull(layers.lastIndex - row) else it.rows.getOrNull(row)?.layers?.first() }
 
@@ -3399,6 +3400,9 @@ private fun DrawScope.drawPlayhead(originX: Float, timecode: String, measurer: T
     }
 }
 
+private const val EffectBarGap = 3f
+private val EffectBarColors = listOf(Color(0xFF4CC38A), Color(0xFF4C8DFF), Color(0xFFF2A33C), Color(0xFFB36BFF), Color(0xFFF25F7A), Color(0xFF35C4C4))
+
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: TimelineView, state: EditorState) {
     val layer = state.selectedLayer ?: return
@@ -3415,6 +3419,7 @@ private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: Time
         val endMs = effect["fxend"]?.toFloatOrNull() ?: (layer.endTime + 1f)
         val left = time.x(startMs)
         val right = maxOf(time.x(endMs), left + 40f)
+        val barColor = EffectBarColors[((effect["id"] ?: "").hashCode().let { if (it < 0) -it else it }) % EffectBarColors.size]
         val start by rememberUpdatedState(startMs)
         val end by rememberUpdatedState(endMs)
         fun write(from: Float, to: Float) {
@@ -3423,9 +3428,9 @@ private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: Time
             state.editSelected("fx-range-$index") { it.withEffect(index) { node -> node.withEffectRange(a.toFloat(), b.toFloat()) } }
         }
         Box(
-            Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt()) }
-                .size(with(density) { (right - left).toDp() }, with(density) { view.rowH.toDp() })
-                .clip(RoundedCornerShape(6.dp)).background(Am.Accent.copy(alpha = 0.85f))
+            Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt() + EffectBarGap.roundToInt()) }
+                .size(with(density) { (right - left).toDp() }, with(density) { (view.rowH - EffectBarGap * 2f).toDp() })
+                .clip(RoundedCornerShape(6.dp)).background(barColor.copy(alpha = 0.9f))
                 .pointerInput(index) {
                     var baseStart = 0f
                     var baseEnd = 0f
@@ -3440,7 +3445,7 @@ private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: Time
         ) {
             Text(
                 catalog.find(effect["id"] ?: "")?.name ?: effect["id"]?.substringAfterLast('.') ?: "",
-                Modifier.padding(horizontal = 18.dp), color = Am.OnAccent, fontSize = 12.sp, maxLines = 1,
+                Modifier.padding(horizontal = 18.dp), color = Color.White, fontSize = 12.sp, maxLines = 1,
             )
             Box(
                 Modifier.align(Alignment.CenterStart).width(14.dp).fillMaxHeight().background(Am.OnAccent.copy(alpha = 0.35f))
