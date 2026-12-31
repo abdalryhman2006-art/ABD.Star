@@ -101,37 +101,37 @@ shot 01-home
 
 # 2. one clip on the timeline, selected
 push_asset .github/scripts/shots/clip.xml clip.xml
-launch --es xml "/data/user/0/$PKG/files/clip.xml" --ei select 1
+launch --es xml "/data/user/0/$PKG/files/clip.xml" --el select 1
 shot 02-clip
 
 # 3. the same clip with two effects: their bars are rows under the clip
 push_asset .github/scripts/shots/effects.xml effects.xml
-launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1
 shot 03-effects
 
 # 4. the effects library open in the bottom area
-launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1 --ez openeffects true
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1 --ez openeffects true
 shot 04-library
 
 # 5. tapping the preview must not hide the tool rows
-launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1
 adb shell input tap $((W / 2)) $((H / 4)) >> "$LOG" 2>&1
 sleep 4
 clear_dialog
 shot 05-tap-preview
 
 # 6. the effects panel for the first effect: proves the scene really carries two effects
-launch --es xml "/data/user/0/$PKG/files/effects.xml" --ei select 1 --ei effect 0
+launch --es xml "/data/user/0/$PKG/files/effects.xml" --el select 1 --ei effect 0
 shot 06-effect-panel
 
 # 7. a project the repository already uses in its own tests, with effects on every shape
 push_asset testdata/alight/effects-fixture.xml fixture.xml
-launch --es xml "/data/user/0/$PKG/files/fixture.xml" --ei select 1
+launch --es xml "/data/user/0/$PKG/files/fixture.xml" --el select 1
 shot 07-fixture
 
 # 8. add two effects through the interface itself: reveal the Effects tile in the tool
 # strip, open the library, tap the first effect twice, then look at the timeline
-launch --es xml "/data/user/0/$PKG/files/clip.xml" --ei select 1
+launch --es xml "/data/user/0/$PKG/files/clip.xml" --el select 1
 shot 08-clip-before
 STRIP=$((H - 300))
 for i in 1 2 3; do
