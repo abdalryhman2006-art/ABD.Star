@@ -1,0 +1,98 @@
+# ABD.Star: run the debug build on a free GitHub-hosted emulator and photograph the editor.
+# Separate from build.yml so the release build is untouched.
+name: emulator-shots
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_level:
+        description: Emulator API level
+        default: '35'
+      keep_running:
+        description: Leave the emulator booted for extra commands
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+      ANDROID_SDK_ROOT: /opt/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+    steps:
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless libpulse0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+      - name: Install the Android SDK
+        run: |
+          sudo mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          sudo mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          sudo chown -R "$USER" "$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo "org.gradle.java.home=$JAVA_HOME" >> gradle.properties
+      - name: Build Skia for x86_64
+        run: tools/build_skia.sh x64
+      - name: Build the x86_64 debug APK
+        run: ./gradlew -PamAbi=x86_64 :app:assembleFossDebug --no-daemon
+      - name: Keep the APK for the emulator
+        run: |
+          mkdir -p build/shots
+          cp android/build/outputs/apk/foss/debug/*.apk build/shots/abds-x86_64-debug.apk
+          ls -l build/shots
+      - name: Run the app on the emulator and photograph it
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash .github/scripts/emulator_shots.sh
+      - name: Upload the screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: editor-shots
+          if-no-files-found: warn
+          path: build/shots
+      - name: Write the run summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "## Editor screenshots"
+            echo
+            if [ -d build/shots ]; then
+              for f in build/shots/*.png; do
+                [ -e "$f" ] || continue
+                echo "- \`$f\` ($(du -h "$f" | cut -f1))"
+              done
+              echo
+              echo "The PNGs are in the **editor-shots** artifact of this run."
+            else
+              echo "No screenshots were captured."
+            fi
+            echo
+            echo "### Emulator log"
+            echo '```'
+            tail -n 80 build/shots/emulator.log 2>/dev/null || echo "no log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

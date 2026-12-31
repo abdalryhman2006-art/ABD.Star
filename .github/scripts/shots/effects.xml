@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene title="Shots effects" width="1080" height="1920" exportWidth="1080" exportHeight="1920" bgcolor="#ff14161f" totalTime="4000" fps="30" am="app.absentmotion" amplatform="android">
+  <shape id="1" label="Clip" startTime="0" endTime="3999" fillType="color" mediaFillMode="fill" s=".rect">
+    <transform>
+      <location value="540.000000,960.000000,0.000000" />
+    </transform>
+    <fillColor value="#ff4c8dff" />
+    <property name="size" type="vec2" value="540.000000,960.000000" />
+    <effect id="absent.blur" locallyApplied="true" fxstart="500" fxend="2000" />
+    <effect id="absent.warmglow" locallyApplied="true" fxstart="1000" fxend="3500" />
+  </shape>
+</scene>
