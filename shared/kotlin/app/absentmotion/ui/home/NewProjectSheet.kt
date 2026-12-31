@@ -898,7 +898,7 @@ private fun studioMediaSize(context: android.content.Context, uri: app.absentmot
 internal fun FromImageChips(form: Form, height: androidx.compose.ui.unit.Dp = 44.dp, shape: androidx.compose.ui.graphics.Shape = FieldShape) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val picker = app.absentmotion.platform.rememberMediaPicker { uri ->
+    val picker = app.absentmotion.platform.rememberGalleryPicker { uri ->
         if (uri == null) return@rememberMediaPicker
         scope.launch {
             val size = withContext(Dispatchers.IO) { runCatching { studioMediaSize(context, uri) }.getOrNull() }

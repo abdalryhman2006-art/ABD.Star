@@ -231,6 +231,18 @@ fun rememberMediaPicker(videoOnly: Boolean = false, imageOnly: Boolean = false, 
     }
     return MediaPicker { launcher.launch(androidx.activity.result.PickVisualMediaRequest(wanted)) }
 }
+private class GalleryContract : androidx.activity.result.contract.ActivityResultContract<Unit, Uri?>() {
+    override fun createIntent(context: android.content.Context, input: Unit): android.content.Intent =
+        android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .putExtra(android.content.Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
+    override fun parseResult(resultCode: Int, intent: android.content.Intent?): Uri? =
+        intent.takeIf { resultCode == android.app.Activity.RESULT_OK }?.data
+}
+@androidx.compose.runtime.Composable
+fun rememberGalleryPicker(onResult: (Uri?) -> Unit): MediaPicker {
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(GalleryContract(), onResult)
+    return MediaPicker { launcher.launch(Unit) }
+}
 class DocumentPicker(private val launchBlock: () -> Unit) { fun launch() = launchBlock() }
 @androidx.compose.runtime.Composable
 fun rememberDocumentPicker(onResult: (Uri?) -> Unit): DocumentPicker {
