@@ -399,6 +399,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             SideEffect { state.bodyShown = true }
             val screen = LocalConfiguration.current
             val beside = besidePreview(maxWidth, available)
+            androidx.compose.runtime.LaunchedEffect(state.selectedId) { if (state.selectedId != null && state.panel != EditorPanel.Tools && state.drawing == null) state.panel = EditorPanel.Tools }
             val wanted = if (isTablet(screen.smallestScreenWidthDp)) maxOf(280, screen.screenHeightDp * 2 / 5).dp else if (beside) maxOf(280.dp, available) else 280.dp
             val lower = when {
                 beside -> available
@@ -406,10 +407,8 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 else -> maxOf(lowerPanelHeight(available, wanted), keyboard)
             }
             val scroll = androidx.compose.foundation.rememberScrollState()
-            val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
-            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - EditorStripHeight).coerceAtLeast(MinPreview)
-            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
-            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - EditorStripHeight).coerceIn(lower.coerceAtMost(available), available)
+            val bottomHeight = maxOf(available * PanelShare, EditorStripHeight + MinLower)
+            val previewHeight = (available - 42.dp - 46.dp - bottomHeight).coerceAtLeast(MinPreview)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
                 Box(Modifier.fillMaxWidth().height(previewHeight + PreviewTopGap).tutorialTarget("preview")) {
@@ -473,7 +472,7 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 88.dp
-private val PreviewTopGap = 80.dp
+private val PreviewTopGap = 0.dp
 private val EditorStripHeight = 158.dp
 
 internal fun panelFull(base: Modifier, rail: Boolean): Modifier = if (rail) base.fillMaxHeight() else base.fillMaxHeight(PanelShare)
