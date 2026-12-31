@@ -159,3 +159,5 @@ fi
 say "logcat tail"
 adb logcat -d -t 400 >> "$LOG" 2>&1
 say "done"
+
+# The rows above the tool strip: row 0 is the selected clip, then one row per effect on it.
