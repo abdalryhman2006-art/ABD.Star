@@ -410,7 +410,7 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
             val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - LayerRailHeight).coerceAtLeast(MinPreview)
             val previewHeight = minOf((maxWidth - PreviewInset * 2) / sceneAspect, previewRoom)
-            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - LayerRailHeight).coerceIn(lower.coerceAtMost(available), available)
+            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - LayerRailHeight - EditorStripHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
                 Box(Modifier.fillMaxWidth().height(previewHeight + PreviewTopGap).tutorialTarget("preview")) {
@@ -428,11 +428,14 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
                 }
             }
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
-                Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline").verticalScroll(scroll, enabled = lower < wanted)) {
-                    Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
-                        Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
-                        LowerPanels(state, addLibrary)
+                Column(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline")) {
+                    Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll, enabled = lower < wanted)) {
+                        Box(Modifier.fillMaxWidth().height(if (beside) wanted else maxOf(wanted, bottomHeight))) {
+                            Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
+                            LowerPanels(state, addLibrary)
+                        }
                     }
+                    app.absentmotion.ui.editor.EditorToolStrip(state, Modifier.fillMaxWidth().height(EditorStripHeight))
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
@@ -465,6 +468,7 @@ private val EditorBars = 88.dp
 private val PreviewTopGap = 20.dp
 private val PreviewInset = 14.dp
 private val LayerRailHeight = 96.dp
+private val EditorStripHeight = 84.dp
 
 @Composable
 private fun LayerRail(state: EditorState, modifier: Modifier = Modifier) {

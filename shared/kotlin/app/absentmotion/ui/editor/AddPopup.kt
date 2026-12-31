@@ -129,7 +129,7 @@ private val Tabs = listOf(
 
 @Composable
 internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library: AddLibrary, side: (@Composable (content: @Composable () -> Unit, rail: @Composable () -> Unit) -> Unit)? = null) {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    val selectedTab = state.addTab
     BackHandler(side == null && state.toolOpen == 0) { state.addOpen = false }
     if (side != null) {
         side({
@@ -150,11 +150,11 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
                         val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
                         Column(Modifier.padding(top = 4.dp).railSlide(Tabs.size, tabHeight) { i ->
                             if (i != selectedTab) {
-                                selectedTab = i
+                                state.addTab = i
                                 if (state.settings.vibration) haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentFrequentTick)
                             }
                         }) {
-                            Tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = true, Modifier.fillMaxWidth().height(tabHeight), rail = true) { selectedTab = i } }
+                            Tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = true, Modifier.fillMaxWidth().height(tabHeight), rail = true) { state.addTab = i } }
                         }
                         QuickBar(state, Modifier.fillMaxWidth(), close = false)
                     }
@@ -163,20 +163,12 @@ internal fun AddPopup(state: EditorState, modifier: Modifier = Modifier, library
         }
         return
     }
-    Row(modifier.clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(PopupBar)) {
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(tabHeight)) {
-                val tabWidth = minOf(64.dp, (maxWidth - 6.dp) / (Tabs.size - 1))
-                val scroll = androidx.compose.foundation.rememberScrollState()
-                Row(Modifier.fillMaxHeight().scrollShade(scroll.canScrollBackward, scroll.canScrollForward, vertical = false, depth = 36.dp).horizontalScroll(scroll).padding(start = 6.dp)) {
-                    Tabs.forEachIndexed { i, tab -> TabButton(tab, active = i == selectedTab, enabled = true, Modifier.width(tabWidth).tutorialTarget(if (i == 1) "add_tab_media" else if (i == 2) "add_tab_audio" else null)) { selectedTab = i } }
-                }
-                if (selectedTab == 1) MediaPickBar(state, library)
-            }
-            val body = Modifier.weight(1f).fillMaxWidth().background(Am.Panel).tutorialTarget(if (selectedTab == 1) "add_media" else if (selectedTab == 2) "add_audio" else null)
-            Swap(selectedTab, body, rise = 0.dp) { TabPage(selectedTab, state, library) }
+    Column(modifier.clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(PopupBar)) {
+        Box(Modifier.fillMaxWidth().height(tabHeight)) {
+            if (selectedTab == 1) MediaPickBar(state, library)
         }
-        QuickBar(state, Modifier.width(64.dp).fillMaxHeight())
+        val body = Modifier.weight(1f).fillMaxWidth().background(Am.Panel).tutorialTarget(if (selectedTab == 1) "add_media" else if (selectedTab == 2) "add_audio" else null)
+        Swap(selectedTab, body, rise = 0.dp) { TabPage(selectedTab, state, library) }
     }
 }
 
@@ -444,5 +436,45 @@ internal fun ProjectToolsPreview(modifier: Modifier = Modifier, grid: @Composabl
             }
             Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
         }
+    }
+}
+
+internal class StripItem(@StringRes val label: Int, val icon: ImageVector, val onClick: () -> Unit)
+
+@Composable
+internal fun EditorToolStrip(state: EditorState, modifier: Modifier = Modifier) {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    val items = listOf(
+        StripItem(R.string.add_layer, ChromeIcons.Plus) { state.addOpen = !state.addOpen },
+        StripItem(R.string.add_tab_shape, ChromeIcons.ShapeTab) { state.addTab = 0; state.addOpen = true },
+        StripItem(R.string.add_tab_media, ChromeIcons.MediaTab) { state.addTab = 1; state.addOpen = true },
+        StripItem(R.string.add_tab_audio, ChromeIcons.AudioTab) { state.addTab = 2; state.addOpen = true },
+        StripItem(R.string.add_tab_object_asset, ChromeIcons.ObjectTab) { state.addTab = 3; state.addOpen = true },
+        StripItem(R.string.add_tab_template, ChromeIcons.TemplateTab) { state.addTab = 4; state.addOpen = true },
+        StripItem(R.string.add_quick_freehand_brush, ChromeIcons.Freehand) { state.startFreehand() },
+        StripItem(R.string.add_quick_text, ChromeIcons.TextTool) { state.addText() },
+        StripItem(R.string.layer_tool_effects, PanelIcons.Effects) { state.playing = false; state.effectCategory = null; state.effectBrowserOpen = true },
+        StripItem(R.string.layer_tool_fill_color, PanelIcons.PaintBucket) { state.panel = app.absentmotion.editor.EditorPanel.ColorFill },
+        StripItem(R.string.add_tab_tools, app.absentmotion.ui.home.HomeIcons.ToolsTab) { state.addTab = 5; state.addOpen = true },
+    )
+    Box(modifier.background(Am.PanelInset)) {
+        Row(Modifier.fillMaxSize().horizontalScroll(scroll).padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items.forEach { item -> StripCard(item.label, item.icon, onClick = item.onClick) }
+        }
+    }
+}
+
+@Composable
+private fun StripCard(@StringRes label: Int, icon: ImageVector, onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Column(
+        Modifier.width(74.dp).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Am.Panel)
+            .clickable(press, LocalIndication.current, onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, Modifier.size(22.dp), tint = Am.OnDark)
+        Spacer(Modifier.height(4.dp))
+        Text(stringResource(label), Modifier.fillMaxWidth().padding(horizontal = 2.dp), color = Am.OnDarkDim, fontSize = 9.sp, lineHeight = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
