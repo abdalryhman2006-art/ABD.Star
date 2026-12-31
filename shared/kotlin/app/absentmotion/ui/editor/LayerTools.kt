@@ -400,7 +400,7 @@ internal fun toolRows(state: EditorState, still: app.absentmotion.model.Layer?, 
             listOf(
                 listOfNotNull(Tile(ColorFill) { state.panel = EditorPanel.ColorFill }, Tile(BorderShadow) { state.panel = EditorPanel.BorderShadow }, blending,
                     if (still?.picksFrames == true) Tile(FramePick, active = still.element(FrameRef) != null) { state.panel = EditorPanel.Frame } else null),
-                listOfNotNull(transform, edit, presets, effects),
+                listOfNotNull(transform, edit, presets, effects, Tile(TrackCamera, enabled = still?.mediaFill?.video == true) { state.playing = false; state.reframeOpen = true }),
             )
         }
     }
@@ -438,6 +438,7 @@ private val Blending = Tool(R.string.layer_tool_opacity_blend, PanelIcons.Blendi
 internal val MoveTransform = Tool(R.string.layer_tool_transform, PanelIcons.MoveTransform, 18.1f)
 private val EditShape = Tool(R.string.layer_tool_shape_options, PanelIcons.EditShape, 16f)
 private val EditText = Tool(R.string.layer_tool_edit_text, TextIcons.Edit, 16f)
+private val TrackCamera = Tool(R.string.reframe_title, PanelIcons.Camera, 18.1f)
 private val AdjustText = Tool(R.string.adjust_text, TextIcons.Adjust, 18.1f)
 private val ElementPropsButton = Tool(R.string.asset_properties, PanelIcons.EditShape, 16f)
 private val EditPoints = Tool(R.string.layer_tool_edit_points, PanelIcons.EditShape, 16f)

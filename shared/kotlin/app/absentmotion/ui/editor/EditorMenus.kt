@@ -318,11 +318,6 @@ internal fun LayerMenu(state: EditorState, position: PopupPositionProvider = Rig
         MenuRow(stringResource(R.string.range_set_in)) { state.setRangeIn(); onDismiss() }
         MenuRow(stringResource(R.string.range_set_out)) { state.setRangeOut(); onDismiss() }
         if (app.absentmotion.export.ExportMarks.inMs != null || app.absentmotion.export.ExportMarks.outMs != null) MenuRow(stringResource(R.string.range_clear)) { state.clearRange(); onDismiss() }
-        if (video != null && !MultiSelect.active) MenuRow(stringResource(R.string.reframe_title)) {
-            state.playing = false
-            state.reframeOpen = true
-            onDismiss()
-        }
         if (beatLayer?.soundUri != null && !MultiSelect.active) MenuRow(stringResource(R.string.midi_markers_title)) {
             state.playing = false
             state.midiMarkersOpen = true
