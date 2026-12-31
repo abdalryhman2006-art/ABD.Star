@@ -239,7 +239,7 @@ private fun EditorMain(state: EditorState, onExit: () -> Unit) {
             }
         } else {
             if (wide) WideEditorBody(state, onExit, addLibrary) else PhoneEditorBody(state, onExit, addLibrary)
-            SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
+            if (deskLayout) SlideOver(state.effectBrowserOpen) { PhoneScreen(onDismiss = { state.effectBrowserOpen = false }, fillWidth = if (!deskLayout && app.absentmotion.ui.adaptive.adaptiveWindowIsWide()) 0.dp else if (wide && LocalConfiguration.current.screenWidthDp >= 900) Dp.Infinity else 720.dp) { app.absentmotion.ui.editor.effects.EffectBrowser(state) } }
             SlideOver(state.presetsOpen) { PhoneScreen { PresetScreen(state) } }
             SlideOver(state.mediaBrowserOpen) { MediaBrowser(state, addLibrary) }
             SlideOver(state.toolOpen != 0 || state.userTool != null) { PhoneScreen(fillWidth = 720.dp) { EditorTools(state, LocalEditorScope.current) } }
@@ -426,14 +426,24 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             }
             val panelOpen = state.addOpen || state.volumeOpen || app.absentmotion.editor.MultiSelect.active || state.drawing != null || state.panel != app.absentmotion.editor.EditorPanel.Tools
             val bottom: @Composable (Modifier) -> Unit = { modifier ->
-                Column(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline")) {
-                    Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll, enabled = lower < wanted)) {
-                        Box(Modifier.fillMaxWidth().height(if (beside) wanted else (bottomHeight - EditorStripHeight).coerceAtLeast(MinLower))) {
-                            Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
-                            LowerPanels(state, addLibrary)
+                Box(modifier.onFocusChanged { below = it.hasFocus }.enterFade(skip = shown).timelineBack(state.settings).tutorialTarget("timeline")) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll, enabled = lower < wanted)) {
+                            Box(Modifier.fillMaxWidth().height(if (beside) wanted else (bottomHeight - EditorStripHeight).coerceAtLeast(MinLower))) {
+                                Timeline(state, Modifier.fillMaxSize().stillLayer(state, movesInPlayback = true))
+                                LowerPanels(state, addLibrary)
+                            }
                         }
+                        if (!panelOpen && !state.effectBrowserOpen) app.absentmotion.ui.editor.EditorToolRow(state, Modifier.fillMaxWidth().height(EditorStripHeight))
                     }
-                    if (!panelOpen) app.absentmotion.ui.editor.EditorToolRow(state, Modifier.fillMaxWidth().height(EditorStripHeight))
+                    if (!deskLayout) androidx.compose.animation.AnimatedVisibility(
+                        state.effectBrowserOpen,
+                        Modifier.fillMaxSize(),
+                        enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(260)) { it },
+                        exit = androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(220)) { it },
+                    ) {
+                        Box(Modifier.fillMaxSize().background(Am.Panel)) { app.absentmotion.ui.editor.effects.EffectBrowser(state) }
+                    }
                 }
             }
             if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
