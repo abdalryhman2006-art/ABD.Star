@@ -1045,6 +1045,7 @@ internal enum class Drag(val edit: Boolean = false) { Scrub, Scroll, Pan, Pinch,
 
 private const val KEY_MOVE = "keyframe-move"
 private const val MIN_EFFECT_MS = 100f
+private val EffectEdge = 24.dp
 private const val MOVE_EDIT = "clip-move"
 
 
@@ -1623,7 +1624,8 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     fun resizeHeader(x: Float) { headerDp = (x / scale).coerceIn(120f, 320f); DeskTimelineControls.headerDp = headerDp; refit() }
     fun nearHeaderEdge(x: Float) = x <= headerWidth && x >= headerWidth - 5.dp.px
 
-    private val covered: Boolean get() = !wide && !deskLayout && state.selectedId != null
+    private val panelShown: Boolean get() = state.addOpen || state.volumeOpen || state.drawing != null || MultiSelect.active || state.panel != EditorPanel.Tools
+    private val covered: Boolean get() = !wide && !deskLayout && panelShown
 
     private val multiBar: Float get() = when {
         deskLayout || rail -> 0f
@@ -1632,7 +1634,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         else -> 0f
     }
 
-    private val panelTop: Float get() = size.height - PanelHeight.px
+    private val panelTop: Float get() = size.height - (if (panelShown) PanelHeight.px else 0f)
 
     private val rowsBottom: Float
         get() = TimelineMath.rowsBottom(size.height.toFloat(), if (covered) panelTop else null, multiBar)
@@ -1829,7 +1831,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
         val time = timeScale()
         val left = time.x(effect.effectStartMs ?: layer.startTime.toFloat())
         val right = maxOf(time.x(effect.effectEndMs ?: (layer.endTime + 1f)), left + 1f)
-        val zone = min(edgeZone(left, right), GripZone.px)
+        val zone = min(EffectEdge.px, (right - left) / 3f)
         return when {
             x in left - zone..left + zone -> Hit.EffectRow(row, layer.id, index, -1)
             x in right - zone..right + zone -> Hit.EffectRow(row, layer.id, index, 1)
@@ -2033,7 +2035,7 @@ internal class TimelineView(val state: EditorState, density: Density, private va
                 heldTracks = tracks
                 if (hit.start) Drag.TrimStart else Drag.TrimEnd
             }
-            hit is Hit.EffectRow && !state.lookOnly -> {
+            hit is Hit.EffectRow && !state.lookOnly && !(hit.edge == 0 && abs(moved.y) > abs(moved.x)) -> {
                 val layer = state.scene.layer(hit.layer) ?: return Drag.Spent
                 if (layer.locked) { lockHint = R.string.layer_locked_hint; return Drag.Spent }
                 val effect = layer.effects.getOrNull(hit.index) ?: return Drag.Spent
