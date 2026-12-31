@@ -402,13 +402,13 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
-            val previewRoom = (available - 42.dp - 46.dp - lower).coerceAtLeast(MinPreview)
-            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
-            val bottomHeight = (available - 42.dp - 46.dp - previewHeight).coerceIn(lower.coerceAtMost(available), available)
+            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap).coerceAtLeast(MinPreview)
+            val previewHeight = minOf((maxWidth - PreviewInset * 2) / sceneAspect, previewRoom)
+            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
-                Box(Modifier.fillMaxWidth().height(previewHeight).tutorialTarget("preview")) {
-                    Preview(state, Modifier.fillMaxSize())
+                Box(Modifier.fillMaxWidth().height(previewHeight + PreviewTopGap).tutorialTarget("preview")) {
+                    Preview(state, Modifier.fillMaxSize().padding(top = PreviewTopGap, start = PreviewInset, end = PreviewInset))
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                     Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).presence(slideX = 0.4f).tutorialGuard(any = true)) }
                     AnimateButton(state, Modifier.align(Alignment.BottomEnd))
@@ -455,6 +455,8 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 88.dp
+private val PreviewTopGap = 20.dp
+private val PreviewInset = 14.dp
 private val MinPreview = 120.dp
 private val MinLower = 140.dp
 private val TypingPreview = 200.dp
