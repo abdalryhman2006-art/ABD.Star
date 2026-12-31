@@ -1189,8 +1189,11 @@ internal class TimelineView(val state: EditorState, density: Density, private va
     val baseRowCount: Int get() = tracks?.rows?.size ?: layers.size
     private val hasVideoLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.mediaFill?.video == true } }
     private val hasAudioLayer: Boolean get() = (0 until baseRowCount).any { row -> layersAt(row).any { it.kind == "audio" } }
-    val rowCount: Int get() = baseRowCount + (if (hasVideoLayer) 0 else 1) + (if (hasAudioLayer) 0 else 1)
-    val allRows: Int get() = rowCount + (state.selectedLayer?.effects?.size ?: 0)
+    val placeholderRows: Int get() = (if (hasVideoLayer) 0 else 1) + (if (hasAudioLayer) 0 else 1)
+    val effectsStart: Int get() = baseRowCount
+    val placeholdersStart: Int get() = baseRowCount + (state.selectedLayer?.effects?.size ?: 0)
+    val rowCount: Int get() = baseRowCount + placeholderRows
+    val allRows: Int get() = baseRowCount + (state.selectedLayer?.effects?.size ?: 0) + placeholderRows
     private var liftRow by mutableIntStateOf(0)
     val liftTarget: Int? get() = liftRow.takeIf { heldTracks != null && it < rowCount }
     val liftedIds: Set<Long> get() = liftId?.let { moveGroupIds + it }.orEmpty()
@@ -2740,7 +2743,7 @@ internal fun DrawScope.drawTimeline(view: TimelineView, measurer: TextMeasurer, 
         if (rows != null) return@clipRect rows(time)
         val emptyLine = 1.dp.toPx()
         for (row in view.visibleRows()) {
-            if (row < view.baseRowCount) continue
+            if (row < view.placeholdersStart) continue
             val top = view.rowTop(row)
             if (top + view.rowH < view.rulerH || top > size.height) continue
             drawRect(Am.Line.copy(alpha = 0.7f), Offset(0f, top + view.rowH - emptyLine), Size(size.width, emptyLine))
@@ -3423,7 +3426,7 @@ private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: Time
     val time = view.timeScale()
     val catalog by state.engine.effects.collectAsState()
     effects.forEachIndexed { index, effect ->
-        val row = view.rowCount + index
+        val row = view.effectsStart + index
         val top = view.rowTop(row)
         if (top + view.rowH < view.rulerH || top > view.size.height) return@forEachIndexed
         val startMs = effect["fxstart"]?.toFloatOrNull() ?: layer.startTime.toFloat()
