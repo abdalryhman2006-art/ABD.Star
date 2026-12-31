@@ -32,7 +32,7 @@ where() {
   adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys
 xml = sys.stdin.read()
-m = re.search(r"text=\"[^\"]*" + re.escape(sys.argv[1]) + r"[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
+m = re.search(r"(?:text|content-desc)=\"[^\"]*" + re.escape(sys.argv[1]) + r"[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", xml)
 if m:
     x1, y1, x2, y2 = map(int, m.groups())
     print((x1 + x2) // 2, (y1 + y2) // 2)
@@ -62,7 +62,7 @@ clear_dialog() {
 # what the project itself now says about the effect ranges, read from the saved project
 state() {
   local file
-  file=$(adb shell "run-as $PKG sh -c 'find files -name scene.xml | head -n 1'" 2>/dev/null | tr -d '\r')
+  file=$(adb shell "run-as $PKG sh -c 'find files -name \"*.xml\" | head -n 1'" 2>/dev/null | tr -d '\r')
   if [ -z "$file" ]; then say "state: no saved project found"; return; fi
   adb exec-out "run-as $PKG cat $file" > /tmp/scene.xml 2>/dev/null
   grep -o 'id="absent[^"]*"[^>]*' /tmp/scene.xml | head -n 4 | sed 's/^/[shots] effect: /' | tee -a "$LOG"
@@ -211,7 +211,20 @@ if [ -f .github/scripts/shots/swipes.txt ]; then
   done
 fi
 
-# 11. taps that only make sense after the drags, one "name x y" per line
+# 11. undo the trim with the play bar's own button
+at=$(where "Undo")
+if [ -n "$at" ]; then
+  say "undo at $at"
+  adb shell input tap $at < /dev/null >> "$LOG" 2>&1
+  sleep 3
+  clear_dialog
+  shot 14-undo
+  state
+else
+  say "no Undo button found"
+fi
+
+# 12. taps that only make sense after the drags, one "name x y" per line
 if [ -f .github/scripts/shots/after.txt ]; then
   mapfile -t AFTER < .github/scripts/shots/after.txt
   for line in "${AFTER[@]}"; do
