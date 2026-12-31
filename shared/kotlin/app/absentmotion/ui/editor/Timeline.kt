@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -3431,6 +3432,7 @@ private fun androidx.compose.foundation.layout.BoxScope.EffectBarRows(view: Time
             Modifier.offset { IntOffset(left.roundToInt(), top.roundToInt() + EffectBarGap.roundToInt()) }
                 .size(with(density) { (right - left).toDp() }, with(density) { (view.rowH - EffectBarGap * 2f).toDp() })
                 .clip(RoundedCornerShape(6.dp)).background(barColor.copy(alpha = 0.9f))
+                .pointerInput(index) { detectTapGestures { state.effectIndex = index; state.panel = EditorPanel.Effects } }
                 .pointerInput(index) {
                     var baseStart = 0f
                     var baseEnd = 0f
