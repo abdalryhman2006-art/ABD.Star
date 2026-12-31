@@ -1,0 +1,2 @@
+# the undo arrow in the play bar, after the trim: one tap must put the end back
+14-undo 81 941

@@ -199,6 +199,22 @@ if [ -f .github/scripts/shots/swipes.txt ]; then
   done
 fi
 
+# 11. taps that only make sense after the drags, one "name x y" per line
+if [ -f .github/scripts/shots/after.txt ]; then
+  mapfile -t AFTER < .github/scripts/shots/after.txt
+  for line in "${AFTER[@]}"; do
+    set -- $line
+    name=${1:-}
+    [ -n "$name" ] || continue
+    case "$name" in \#*) continue ;; esac
+    say "tap $name at ${2:-},${3:-}"
+    adb shell input tap "${2:-0}" "${3:-0}" < /dev/null >> "$LOG" 2>&1
+    sleep 3
+    clear_dialog
+    shot "$name"
+  done
+fi
+
 say "logcat tail"
 adb logcat -d -t 400 >> "$LOG" 2>&1
 say "done"
