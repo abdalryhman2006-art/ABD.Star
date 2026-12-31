@@ -408,20 +408,18 @@ private fun PhoneEditorBody(state: EditorState, onExit: () -> Unit, addLibrary: 
             val scroll = androidx.compose.foundation.rememberScrollState()
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
             val sceneAspect = state.scene.let { if (it.height > 0) it.width.toFloat() / it.height else 1f }.takeIf { it.isFinite() && it > 0.05f } ?: 1f
-            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - LayerRailHeight - EditorStripHeight).coerceAtLeast(MinPreview)
-            val previewHeight = minOf((maxWidth - PreviewInset * 2) / sceneAspect, previewRoom)
-            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - LayerRailHeight - EditorStripHeight).coerceIn(lower.coerceAtMost(available), available)
+            val previewRoom = (available - 42.dp - 46.dp - lower - PreviewTopGap - EditorStripHeight).coerceAtLeast(MinPreview)
+            val previewHeight = minOf(maxWidth / sceneAspect, previewRoom)
+            val bottomHeight = (available - 42.dp - 46.dp - previewHeight - PreviewTopGap - EditorStripHeight).coerceIn(lower.coerceAtMost(available), available)
             val top: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 EditorTopBar(state, onExit, Modifier.fillMaxWidth().height(42.dp).stillLayer(state).enterFade(skip = shown).tutorialGuard(any = true))
                 Box(Modifier.fillMaxWidth().height(previewHeight + PreviewTopGap).tutorialTarget("preview")) {
-                    Preview(state, Modifier.fillMaxSize().padding(top = PreviewTopGap, start = PreviewInset, end = PreviewInset))
+                    Preview(state, Modifier.fillMaxSize().padding(top = PreviewTopGap))
                     (state.drawing as? app.absentmotion.editor.PointMode)?.let { PointOverlay(state, it, Modifier.fillMaxSize()) }
                     Presence(state.previewPanelOpen) { PreviewModePanel(state, Modifier.align(Alignment.CenterEnd).presence(slideX = 0.4f).tutorialGuard(any = true)) }
-                    AnimateButton(state, Modifier.align(Alignment.BottomEnd))
                     if (state.settings.transitionInPreview) TransitionButton(state, Modifier.align(Alignment.BottomStart).padding(12.dp).tutorialTarget("transition"))
                     HistoryNotes(state, Modifier.align(Alignment.BottomCenter))
                 }
-                LayerRail(state, Modifier.fillMaxWidth().height(LayerRailHeight))
                 Box(Modifier.fillMaxWidth().height(46.dp).enterFade(skip = shown).tutorialTarget("playbar")) {
                     PlayBar(state, Modifier.fillMaxSize().stillLayer(state).tutorialGuard(any = true))
                     LevelMeter(state, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.1.dp))
@@ -465,48 +463,13 @@ internal fun besidePreview(width: Dp, height: Dp): Boolean = width >= 560.dp && 
 internal fun lowerPanelHeight(available: Dp, wanted: Dp): Dp = minOf(wanted, maxOf(available - EditorBars - MinPreview, MinLower))
 
 private val EditorBars = 88.dp
-private val PreviewTopGap = 20.dp
-private val PreviewInset = 14.dp
-private val LayerRailHeight = 96.dp
+private val PreviewTopGap = 80.dp
 private val EditorStripHeight = 84.dp
 
 internal fun panelFull(base: Modifier, rail: Boolean): Modifier = if (rail) base.fillMaxHeight() else base.fillMaxHeight(PanelShare)
 
 private const val PanelShare = 0.55f
 
-@Composable
-private fun LayerRail(state: EditorState, modifier: Modifier = Modifier) {
-    val layers = state.scene.layers
-    val stacked = remember(layers) { if (layers.size > 1) layers.drop(1).asReversed() else emptyList() }
-    val scroll = androidx.compose.foundation.rememberScrollState()
-    Box(modifier.background(Am.TopBar), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp).clip(RoundedCornerShape(12.dp))
-                .border(1.dp, Am.Line.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
-        ) {
-            if (stacked.isNotEmpty()) Column(
-                Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                stacked.forEach { layer ->
-                    LayerChip(layer, layer.id == state.selectedId) { state.selectedId = layer.id }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LayerChip(layer: app.absentmotion.model.Layer, chosen: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth().height(30.dp).clip(RoundedCornerShape(8.dp))
-            .background(if (chosen) Am.Accent.copy(alpha = 0.22f) else Am.Panel)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(layer.shownName(), color = if (chosen) Am.AccentLit else Am.OnDark, fontSize = 12.sp, maxLines = 1)
-    }
-}
 private val MinPreview = 120.dp
 private val MinLower = 140.dp
 private val TypingPreview = 200.dp

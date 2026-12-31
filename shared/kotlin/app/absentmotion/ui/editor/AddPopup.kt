@@ -453,6 +453,7 @@ internal fun EditorToolStrip(state: EditorState, modifier: Modifier = Modifier) 
         StripItem(R.string.add_tab_template, ChromeIcons.TemplateTab) { state.addTab = 4; state.addOpen = true },
         StripItem(R.string.add_quick_freehand_brush, ChromeIcons.Freehand) { state.startFreehand() },
         StripItem(R.string.add_quick_text, ChromeIcons.TextTool) { state.addText() },
+        StripItem(R.string.filters, PanelIcons.ColorWheel) { state.playing = false; state.effectCategory = "filters"; state.effectBrowserOpen = true },
         StripItem(R.string.layer_tool_effects, PanelIcons.Effects) { state.playing = false; state.effectCategory = null; state.effectBrowserOpen = true },
         StripItem(R.string.layer_tool_fill_color, PanelIcons.PaintBucket) { state.panel = app.absentmotion.editor.EditorPanel.ColorFill },
         StripItem(R.string.add_quick_captions, ChromeIcons.Captions) { state.addOpen = false; state.captionsOpen = true },

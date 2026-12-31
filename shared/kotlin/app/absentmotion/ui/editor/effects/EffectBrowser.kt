@@ -419,6 +419,13 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
     val hasSound = audio || layer?.mediaFill?.video == true
     LaunchedEffect(ai, layer?.id) { ai.runQuick(layer) }
     var category by remember { mutableStateOf<String?>(state.effectCategory ?: if (audio) "audio" else null) }
+    var entry by remember { mutableStateOf(state.effectCategory) }
+    LaunchedEffect(state.effectBrowserOpen) {
+        if (state.effectBrowserOpen) {
+            entry = state.effectCategory
+            category = state.effectCategory ?: if (audio) "audio" else null
+        }
+    }
     var creator by remember { mutableStateOf<String?>(null) }
     var packCategory by remember { mutableStateOf<String?>(null) }
     var askPack by remember { mutableStateOf<OfficialPackGroup?>(null) }
@@ -460,7 +467,7 @@ private fun BrowserBody(state: EditorState, pickFile: () -> Unit) {
             packCategory != null -> packCategory = null
             creator != null -> creator = null
             fromAudio -> { fromAudio = false; category = "audio" }
-            category != null && !audio -> { category = null; grids.clear() }
+            category != null && !audio -> if (category == entry) close() else { category = null; grids.clear() }
             else -> close()
         }
     }
